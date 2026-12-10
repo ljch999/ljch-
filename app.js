@@ -8,7 +8,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x516070,2.1));
 const sun=new THREE.DirectionalLight(0xfff5df,3.2);sun.position.set(18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(82,58),new THREE.MeshStandardMaterial({color:0x6f9565,roughness:.88}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const office=new THREE.Group();scene.add(office);
+const office=new THREE.Group();scene.add(office);const computers=[];
 const rooms=[
 {x:-22,z:-12,w:14,d:9,n:'老板办公室',c:0xcdb68d},{x:-6,z:-12,w:16,d:9,n:'技术部',c:0x8ba8bf},
 {x:13,z:-12,w:17,d:9,n:'销售部',c:0xcaa276},{x:-17,z:1,w:15,d:10,n:'市场部',c:0xa493ba},
@@ -35,7 +35,7 @@ const corridor=box(0,.06,7,54,.12,2.4,0xb8aa93);corridor.receiveShadow=true;
 
 
 // realistic office props
-function monitor(x,y,z,rot=0){const g=new THREE.Group();const screen=box(0,1.05,0,0.72,.5,.06,0x151a21,g,mat(0x151a21,.28,.35));screen.rotation.y=rot;const stand=box(0,.78,0,.08,.25,.08,0x555c66,g);g.position.set(x,y,z);g.rotation.y=rot;g.traverse(o=>o.castShadow=true);office.add(g)}
+function monitor(x,y,z,rot=0){const g=new THREE.Group();g.userData.computer=true;computers.push(g);const screen=box(0,1.05,0,0.72,.5,.06,0x151a21,g,mat(0x151a21,.28,.35));screen.rotation.y=rot;const stand=box(0,.78,0,.08,.25,.08,0x555c66,g);g.position.set(x,y,z);g.rotation.y=rot;g.traverse(o=>o.castShadow=true);office.add(g)}
 function cabinet(x,z){box(x,.8,z,1.0,1.6,.5,0xb8bec6);for(let y=.4;y<1.5;y+=.35)box(x,y,z-.27,.72,.025,.025,0x68717b)}
 function meetingTable(x,z,w=5,d=2){box(x,.68,z,w,.14,d,0x5b4638);for(const sx of[-1,1])for(const sz of[-.7,.7])box(x+sx*(w/2-.3),.32,z+sz*(d/2-.3),.12,.6,.12,0x3d3028)}
 function sofa(x,z){box(x,.52,z,3.5,.55,1.0,0x5a6170);box(x,.9,z-.4,3.5,.35,.22,0x4a5160);box(x-1.55,.72,z,.35,.7,1.0,0x4a5160);box(x+1.55,.72,z,.35,.7,1.0,0x4a5160)}
@@ -83,12 +83,18 @@ function toggleCamera(){viewMode=(viewMode+1)%3;updateModeText();updateCamera()}
 const joy=document.getElementById('joystick'),stick=document.getElementById('stick');
 function joyMove(e){const r=joy.getBoundingClientRect(),p=e.clientX??e.touches[0].clientX,q=e.clientY??e.touches[0].clientY;let x=p-r.left-r.width/2,y=q-r.top-r.height/2,m=r.width*.38,l=Math.hypot(x,y);if(l>m){x=x/l*m;y=y/l*m}joystick.x=x/m;joystick.y=y/m;stick.style.transform='translate('+x+'px,'+y+'px)'}
 function joyEnd(){joystick.x=joystick.y=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.buttons)joyMove(e)});joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<160&&e.clientY>innerHeight-190)return;dragging=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=((e.clientX-lastX)||0)*.008;if(viewMode!==1)camPitch=Math.max(.16,Math.min(.92,camPitch-((e.clientY-lastY)||0)*.006));lastX=e.clientX;lastY=e.clientY});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<160&&e.clientY>innerHeight-190)return;dragging=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',e=>{if(dragging&&Math.abs(e.clientX-lastX)<6&&Math.abs(e.clientY-lastY)<6)openComputerAt(e.clientX,e.clientY);dragging=false});addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=((e.clientX-lastX)||0)*.008;if(viewMode!==1)camPitch=Math.max(.16,Math.min(.92,camPitch-((e.clientY-lastY)||0)*.006));lastX=e.clientX;lastY=e.clientY});
 renderer.domElement.addEventListener('wheel',e=>{e.preventDefault()},{passive:false});
 ['gesturestart','gesturechange','gestureend'].forEach(type=>document.addEventListener(type,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+function openComputerAt(x,y){pointer.x=x/innerWidth*2-1;pointer.y=-(y/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(computers,true);if(hits.length)openComputer();}
+function openComputer(){document.getElementById('computerPanel').classList.remove('hidden');showComputerTab('home')}
+function closeComputer(){document.getElementById('computerPanel').classList.add('hidden')}
+function showComputerTab(tab){const b=document.getElementById('computerBody');const d={home:['桌面','📧 公司邮箱　 💬 企业聊天　 📁 公司文件<br><br>📊 数据中心　 📅 日程会议　 💻 工作台'],mail:['公司邮箱','收件箱（3）<br><br>客户：请确认项目报价<br>财务：今日支出报表已完成'],chat:['企业聊天','销售部：今天有 2 个新客户。<br><br>技术部：新版本正在测试。'],files:['公司文件','📁 项目资料<br>📁 客户资料<br>📁 财务报表'],data:['数据中心','今日收入：£12,860<br>今日支出：£7,420<br>预计利润：£5,440'],calendar:['日程会议','10:00 技术部周会<br>14:00 客户会议'],work:['工作台','任务：完成今天的工作<br>进度：68%']}[tab]||['桌面','欢迎使用公司工作站'];document.getElementById('computerTitle').textContent=d[0];b.innerHTML=d[1]+'<br><br><button class="computerTask" onclick="completeComputerTask()">完成当前任务</button>'}
+function completeComputerTask(){cash+=500;document.getElementById('computerBody').innerHTML+=' <br><br>✅ 任务完成，虚拟公司收入 +£500';}
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function update(dt){let x=joystick.x,y=joystick.y;if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;if(keys.w||keys.arrowup)y-=1;if(keys.s||keys.arrowdown)y+=1;const len=Math.hypot(x,y);if(len){x/=Math.max(1,len);y/=Math.max(1,len);const f=new THREE.Vector3(Math.sin(camYaw),0,Math.cos(camYaw)),r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const dir=r.multiplyScalar(x).add(f.multiplyScalar(y));player.position.addScaledVector(dir,4.1*dt);player.rotation.y=Math.atan2(dir.x,dir.z)}player.position.x=Math.max(-34,Math.min(34,player.position.x));player.position.z=Math.max(-24,Math.min(24,player.position.z));npcs.forEach(n=>moveNpc(n,dt));updateCamera();const near=nearest();if(near){target=near;document.getElementById('interactName').textContent=near.name+' · '+near.role;document.getElementById('interact').classList.remove('hidden')}else document.getElementById('interact').classList.add('hidden');document.getElementById('cash').textContent=Math.floor(cash).toLocaleString();document.getElementById('staff').textContent=npcs.length;document.getElementById('day').textContent=gameDay;document.getElementById('level').textContent=level;projectLabel(player,nameTag,2.8);npcs.forEach(n=>projectLabel(n.group,n.label,2.7))}
 let last=performance.now();function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}updateModeText();updateCamera();requestAnimationFrame(loop);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
-window.talkToTarget=talkToTarget;window.assignTarget=assignTarget;window.interact=interact;window.closeDialog=closeDialog;window.toggleCamera=toggleCamera;
+window.talkToTarget=talkToTarget;window.assignTarget=assignTarget;window.interact=interact;window.closeDialog=closeDialog;window.toggleCamera=toggleCamera;window.closeComputer=closeComputer;window.showComputerTab=showComputerTab;window.completeComputerTask=completeComputerTask;
