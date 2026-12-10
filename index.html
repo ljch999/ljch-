@@ -1,39 +1,96 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#f6f7f8"><title>畅聊</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<title>AI短视频广告工作室｜15-30秒商品广告</title>
+<meta name="description" content="AI短视频广告制作：15-30秒商品、餐厅、美容、房产和本地商家短视频广告。快速交付，适合小商家测试投放。">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#ddd;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#111}button,input{font:inherit}button{border:0;background:none}#app{width:min(560px,100vw);height:100dvh;margin:auto;background:#f7f7f7;display:flex;flex-direction:column;overflow:hidden}.top{height:58px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid #ddd;background:#f7f7f7;flex-shrink:0}.top .title{font-size:20px;font-weight:700;flex:1}.ico{font-size:24px;padding:8px}.page{display:none;flex:1;overflow:auto}.page.active{display:block}.search{margin:10px 12px;padding:10px 14px;border-radius:9px;background:#e9e9e9;color:#888}.row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border-bottom:1px solid #eee}.avatar{width:48px;height:48px;border-radius:9px;background:#dbe2ff;display:grid;place-items:center;font-size:23px;flex-shrink:0}.row .body{min-width:0;flex:1}.row b{display:block}.row p{margin:5px 0 0;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.time{color:#aaa;font-size:11px;align-self:flex-start}.cell{padding:16px;background:#fff;border-bottom:1px solid #eee;margin-top:10px}.nav{height:62px;display:flex;background:#fafafa;border-top:1px solid #ddd;flex-shrink:0}.nav button{flex:1;color:#777;font-size:11px}.nav button.on{color:#111;font-weight:700}.nav span{display:block;font-size:23px;margin-bottom:2px}.room{position:fixed;inset:0;background:#ededed;display:none;flex-direction:column;z-index:10}.room.show{display:flex}.msgs{flex:1;overflow:auto;padding:12px 14px}.msg{display:flex;margin:9px 0}.msg.mine{justify-content:flex-end}.bubble{max-width:76%;padding:10px 12px;border-radius:8px;background:#fff;white-space:pre-wrap;word-break:break-word}.mine .bubble{background:#b7ee91}.composer{display:flex;gap:8px;padding:8px;background:#f5f5f5;border-top:1px solid #ddd}.composer input{flex:1;border:0;outline:0;border-radius:8px;padding:10px;background:#fff}.send{background:#222;color:#fff;border-radius:8px;padding:0 15px}.modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:20}.modal.show{display:grid}.card{width:min(420px,90vw);background:#fff;border-radius:14px;padding:20px}.card h2{margin:0 0 15px}.card input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:7px 0}.primary{width:100%;padding:12px;background:#111;color:#fff;border-radius:8px;margin-top:8px}.muted{color:#888;font-size:13px;text-align:center;margin-top:10px}.login{position:fixed;inset:0;background:#f7f7f7;z-index:30;display:grid;place-items:center}.login.hide{display:none}.loginbox{width:min(420px,88vw)}.loginbox h1{text-align:center;font-size:32px}.loginbox input{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:9px}.hint{text-align:center;color:#888;font-size:12px;margin-top:10px}
-</style></head><body>
-<div id="app">
-<header class="top"><button id="back" class="ico" style="display:none">‹</button><div id="title" class="title">聊天</div><button id="add" class="ico">＋</button></header>
-<section id="chats" class="page active"><div class="search">🔍 搜索聊天</div><div id="chatList"></div></section>
-<section id="contacts" class="page"><div class="search">🔍 搜索联系人</div><div class="cell" id="addFriend">👥 新的朋友</div><div class="cell">👥 群聊</div><div id="contactList"></div></section>
-<section id="discover" class="page"><div class="cell">🌐 动态 <span style="float:right">›</span></div><div class="cell">📷 视频动态 <span style="float:right">›</span></div><div class="cell">🔎 搜一搜 <span style="float:right">›</span></div><div class="cell">📱 扫一扫 <span style="float:right">›</span></div><div class="cell">🛍️ 服务 <span style="float:right">›</span></div></section>
-<section id="me" class="page"><div class="row" style="padding:20px"><div class="avatar" id="myAvatar">👤</div><div class="body"><b id="myName">佳成</b><p id="myAccount">账号</p></div></div><div class="cell">💳 钱包</div><div class="cell">⭐ 收藏</div><div class="cell">⚙️ 设置</div><div class="cell">🔐 账号与安全</div><div class="cell" id="logout">退出登录</div></section>
-<nav class="nav"><button class="on" data-page="chats"><span>💬</span>聊天</button><button data-page="contacts"><span>👥</span>通讯录</button><button data-page="discover"><span>◎</span>发现</button><button data-page="me"><span>👤</span>我</button></nav>
-</div>
-<div id="room" class="room"><header class="top"><button id="closeRoom" class="ico">‹</button><div id="roomTitle" class="title">聊天</div><button class="ico">⋯</button></header><div id="msgs" class="msgs"></div><div class="composer"><button class="ico">🎙️</button><input id="messageInput" placeholder="输入消息"><button id="send" class="send">发送</button></div></div>
-<div id="modal" class="modal"><div class="card"><h2>添加好友</h2><input id="friendInput" placeholder="输入账号，如 xiaoming"><button id="findFriend" class="primary">查找并开始聊天</button><button id="cancelModal" class="muted">取消</button></div></div>
-<div id="login" class="login"><div class="loginbox"><h1>畅聊</h1><input id="loginUser" placeholder="账号" autocomplete="username"><input id="loginPass" type="password" placeholder="密码" autocomplete="current-password"><button id="loginBtn" class="primary">登录</button><button id="registerBtn" class="primary">注册新账号</button><div class="hint">演示账号：jiacheng / jiacheng123</div></div></div>
+:root{--bg:#0b0d12;--card:#121620;--line:#242a36;--text:#f7f8fb;--muted:#a7adba;--accent:#8b5cf6;--accent2:#22d3ee;--good:#34d399}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0,#241344 0,transparent 34%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}a{text-decoration:none;color:inherit}.wrap{width:min(1080px,92vw);margin:auto}.nav{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;font-size:18px}.brand i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));margin-right:8px;font-style:normal}.navlinks{display:flex;gap:20px;color:var(--muted);font-size:14px}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#171b25;color:#fff;padding:12px 17px;border-radius:11px;font-weight:700;cursor:pointer}.btn.primary{border:0;background:linear-gradient(135deg,var(--accent),#6366f1)}.hero{padding:70px 0 55px;display:grid;grid-template-columns:1.15fr .85fr;gap:42px;align-items:center}.eyebrow{color:#c4b5fd;font-size:13px;font-weight:800;letter-spacing:.08em}.hero h1{font-size:clamp(42px,7vw,76px);line-height:.98;margin:15px 0 20px;letter-spacing:-.05em}.hero p{font-size:18px;line-height:1.7;color:var(--muted);max-width:650px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.note{font-size:12px;color:#858c9b;margin-top:13px}.preview{border:1px solid var(--line);border-radius:25px;padding:14px;background:#0f131b;box-shadow:0 25px 70px #0008}.phone{aspect-ratio:9/16;border-radius:18px;background:linear-gradient(160deg,#2b174f,#10151f 55%,#083d49);position:relative;overflow:hidden;padding:22px}.phone:before{content:"15–30s";position:absolute;right:16px;top:16px;padding:6px 9px;border-radius:99px;background:#fff2;color:#fff;font-size:11px}.phone h3{position:absolute;left:20px;right:20px;bottom:76px;font-size:30px;line-height:1.05;margin:0}.phone p{position:absolute;left:20px;bottom:24px;margin:0;color:#d8dce5;font-size:12px}.orb{position:absolute;width:190px;height:190px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#22d3ee);filter:blur(2px);top:70px;left:50%;transform:translateX(-50%);box-shadow:0 0 90px #8b5cf6}.section{padding:55px 0}.section h2{font-size:34px;margin:0 0 10px}.sub{color:var(--muted);line-height:1.7}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:25px}.card{background:linear-gradient(180deg,#141925,#10141d);border:1px solid var(--line);border-radius:17px;padding:23px}.card h3{margin:0 0 8px}.price{font-size:34px;font-weight:900;margin:17px 0 8px}.small{font-size:13px;color:var(--muted);line-height:1.6}.tag{display:inline-block;font-size:11px;padding:5px 8px;border-radius:99px;background:#8b5cf622;color:#c4b5fd}.popular{border-color:#7653d8;box-shadow:0 0 0 1px #7653d844}.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.step{position:relative;padding:22px;border:1px solid var(--line);border-radius:15px;background:#10141c}.step b{display:block;margin-bottom:8px}.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#8b5cf622;color:#c4b5fd;margin-bottom:18px;font-weight:800}.checks{list-style:none;padding:0;margin:18px 0 0}.checks li{margin:10px 0;color:#d7dbe3;font-size:14px}.checks li:before{content:"✓";color:var(--good);font-weight:900;margin-right:8px}.order{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.form{background:#10141c;border:1px solid var(--line);border-radius:18px;padding:22px}.form label{display:block;font-size:13px;color:#c4c9d4;margin:12px 0 6px}.form input,.form select,.form textarea{width:100%;padding:12px;border:1px solid #2a3140;background:#0b0f16;color:#fff;border-radius:10px;outline:none}.form textarea{min-height:110px;resize:vertical}.form .btn{width:100%;margin-top:15px}.faq{border-top:1px solid var(--line)}.faq details{padding:18px 0;border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:700}.faq p{color:var(--muted);line-height:1.7}.footer{padding:35px 0 60px;color:#777f8e;font-size:12px;text-align:center}@media(max-width:800px){.navlinks{display:none}.hero,.order{grid-template-columns:1fr}.hero{padding-top:45px}.preview{max-width:360px;margin:auto}.grid,.steps{grid-template-columns:1fr}.section{padding:42px 0}.hero h1{font-size:48px}}
+</style>
+</head>
+<body>
+<header class="wrap nav">
+  <a class="brand" href="#"><i>AI</i>短视频广告工作室</a>
+  <nav class="navlinks"><a href="#offers">套餐</a><a href="#process">流程</a><a href="#order">下单</a></nav>
+  <a class="btn primary" href="#order">免费做样片</a>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <div class="eyebrow">AI VIDEO ADS · 学生也能做的轻资产服务</div>
+    <h1>把商品，变成<br>能卖货的短视频。</h1>
+    <p>客户给你商品照片、店铺链接或几句话，你负责做成 15–30 秒的广告视频。先用低价拿第一单，再逐步提高客单价。</p>
+    <div class="actions"><a class="btn primary" href="#order">我要第一单</a><a class="btn" href="#offers">查看 £5 起套餐</a></div>
+    <div class="note">适合：餐厅、电商、美容店、房产中介、本地商家。价格可按你的实际交付能力调整。</div>
+  </div>
+  <div class="preview"><div class="phone"><div class="orb"></div><h3>让客户<br>停下来 3 秒。</h3><p>商品展示 · AI脚本 · 字幕 · 音乐</p></div></div>
+</section>
+
+<section class="section wrap" id="offers">
+  <h2>先卖简单套餐</h2><p class="sub">不需要一开始就做复杂项目。先用低门槛产品换订单和评价。</p>
+  <div class="grid">
+    <article class="card"><span class="tag">入门</span><h3>1条短广告</h3><div class="price">£5</div><div class="small">适合第一次测试</div><ul class="checks"><li>15–30 秒</li><li>基础脚本与字幕</li><li>1 次小修改</li></ul><a class="btn" href="#order">选择 £5</a></article>
+    <article class="card popular"><span class="tag">推荐</span><h3>5条广告包</h3><div class="price">£20</div><div class="small">给同一个商品做不同卖点</div><ul class="checks"><li>5 条 15–30 秒视频</li><li>5 个不同开头/卖点</li><li>统一品牌风格</li></ul><a class="btn primary" href="#order">选择 £20</a></article>
+    <article class="card"><span class="tag">批量</span><h3>10条广告包</h3><div class="price">£35</div><div class="small">适合持续发内容的商家</div><ul class="checks"><li>10 条短广告</li><li>批量制作</li><li>统一交付文件</li></ul><a class="btn" href="#order">选择 £35</a></article>
+  </div>
+</section>
+
+<section class="section wrap" id="process">
+  <h2>从 0 到第一单</h2><p class="sub">你的核心不是“会不会 AI”，而是能不能把客户的商品做成可直接使用的内容。</p>
+  <div class="steps">
+    <div class="step"><b>找商家</b><span class="small">电商店铺、餐厅、美容店、房产中介都可以。</span></div>
+    <div class="step"><b>送样片</b><span class="small">用公开商品图做 10–15 秒示例，先让客户看到效果。</span></div>
+    <div class="step"><b>收订单</b><span class="small">确认素材、时长、卖点和修改次数，再开始制作。</span></div>
+    <div class="step"><b>批量交付</b><span class="small">模板化制作，单条越来越快，利润才会上来。</span></div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="order" id="order">
+    <div>
+      <h2>现在就生成订单信息</h2>
+      <p class="sub">填写客户需求后，网站会自动生成一段可以复制发送的订单说明。你可以把它发给客户、Fiverr、Upwork 或其他接单渠道。</p>
+      <div class="card" style="margin-top:20px"><b>第一阶段目标</b><p class="small">先拿到 1 个真实客户和 1 条好评。不要一开始追求复杂网站、复杂系统或大量成本。</p></div>
+    </div>
+    <div class="form">
+      <label>客户/店铺名称</label><input id="name" placeholder="例如：ABC Coffee">
+      <label>选择套餐</label><select id="pack"><option>1条短广告 · £5</option><option>5条广告包 · £20</option><option>10条广告包 · £35</option></select>
+      <label>商品或服务</label><input id="product" placeholder="例如：冰咖啡 / 衣服 / 房产">
+      <label>主要卖点</label><textarea id="detail" placeholder="例如：限时优惠、免费配送、今日特价……"></textarea>
+      <button class="btn primary" id="copy">生成并复制订单信息</button>
+      <div class="note" id="result"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>常见问题</h2>
+  <div class="faq">
+    <details><summary>我不会剪视频，也能做吗？</summary><p>可以从模板化服务开始。你需要掌握基础剪辑、字幕、素材整理和客户沟通，再用 AI 加速脚本、画面和配音等环节。</p></details>
+    <details><summary>这些价格一定要这样定吗？</summary><p>不是。这里是为了帮助你低门槛拿第一单的起步价。客户稳定后可以提高价格，并把“脚本、配音、多个版本、投放素材”等做成增值项。</p></details>
+    <details><summary>你能保证我赚钱或一定有客户吗？</summary><p>不能保证。市场上确实存在 AI 视频和内容制作需求，但最终收入取决于作品质量、获客数量、沟通和交付能力。</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="footer">AI短视频广告工作室 · 先做第一单，再扩大规模。</footer>
 <script>
-const API="https://ai-workflow-api-ftbj.onrender.com", $=s=>document.querySelector(s);
-let token=localStorage.getItem("changliao_token")||"", me=null, current=null, ws=null;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function api(path,opt={}){opt.headers={"Content-Type":"application/json",...(opt.headers||{}),...(token?{Authorization:"Bearer "+token}:{})};const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"请求失败");return d}
-function setPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("#"+name).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x.dataset.page===name));$("#title").textContent={chats:"聊天",contacts:"通讯录",discover:"发现",me:"我"}[name]}
-async function boot(){try{let d=await api("/api/me");me=d.user}catch{try{const d=await api("/api/auth/guest",{method:"POST"});token=d.token;localStorage.setItem("changliao_token",token);me=d.user}catch(e){console.error(e);return}}$("#login").classList.add("hide");$("#myName").textContent=me.name;$("#myAccount").textContent="账号："+me.username;connectWS();loadChats();loadContacts()}
-async function login(){try{const d=await api("/api/auth/login",{method:"POST",body:JSON.stringify({username:$("#loginUser").value,password:$("#loginPass").value})});token=d.token;localStorage.setItem("changliao_token",token);boot()}catch(e){alert(e.message)}}
-async function register(){try{const username=prompt("设置账号（3-24位字母/数字/下划线）");if(!username)return;const password=prompt("设置密码（至少6位）");if(!password)return;const name=prompt("昵称",username)||username;const d=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username,password,name})});token=d.token;localStorage.setItem("changliao_token",token);boot()}catch(e){alert(e.message)}}
-function connectWS(){try{ws?.close();ws=new WebSocket(API.replace("https://","wss://")+"/ws?token="+encodeURIComponent(token));ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==="message"){if(current&&d.message.from===current.id)renderMessage(d.message);loadChats()}}}catch{}}
-async function loadChats(){const d=await api("/api/conversations");const list=$("#chatList");if(!d.conversations.length){list.innerHTML='<div class="row"><div class="avatar">💬</div><div class="body"><b>畅聊</b><p>添加好友后即可开始实时聊天</p></div></div>';return}list.innerHTML=d.conversations.map(c=>'<div class="row chatrow" data-id="'+c.user.id+'"><div class="avatar">'+esc(c.user.avatar)+'</div><div class="body"><b>'+esc(c.user.name)+'</b><p>'+esc(c.last.text)+'</p></div><span class="time">'+new Date(c.last.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</span></div>').join("");document.querySelectorAll(".chatrow").forEach(x=>x.onclick=()=>openChat(x.dataset.id))}
-async function loadContacts(){const d=await api("/api/users");$("#contactList").innerHTML=d.users.map(u=>'<div class="row contactrow" data-id="'+u.id+'"><div class="avatar">'+esc(u.avatar)+'</div><div class="body"><b>'+esc(u.name)+'</b><p>@'+esc(u.username)+'</p></div></div>').join("");document.querySelectorAll(".contactrow").forEach(x=>x.onclick=()=>openChat(x.dataset.id))}
-function renderMessage(m){const el=document.createElement("div");el.className="msg "+(m.from===me.id?"mine":"");el.innerHTML='<div class="bubble">'+esc(m.text)+'</div>';$("#msgs").appendChild(el);$("#msgs").scrollTop=$("#msgs").scrollHeight}
-async function openChat(uid){const d=await api("/api/users?q=");const u=d.users.find(x=>x.id===uid);if(!u)return;current=u;$("#roomTitle").textContent=u.name;$("#room").classList.add("show");$("#msgs").innerHTML="";const h=await api("/api/messages/"+uid);h.messages.forEach(renderMessage);$("#messageInput").focus()}
-async function send(){const input=$("#messageInput"),text=input.value.trim();if(!text||!current)return;try{const d=await api("/api/messages",{method:"POST",body:JSON.stringify({to:current.id,text})});renderMessage(d.message);input.value="";loadChats()}catch(e){alert(e.message)}}
-$("#send").onclick=send;$("#messageInput").onkeydown=e=>{if(e.key==="Enter")send()};$("#closeRoom").onclick=()=>{$("#room").classList.remove("show");current=null};
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
-$("#loginBtn").onclick=login;$("#registerBtn").onclick=register;
-$("#add").onclick=()=>$("#modal").classList.add("show");$("#addFriend").onclick=()=>$("#modal").classList.add("show");$("#cancelModal").onclick=()=>$("#modal").classList.remove("show");
-$("#findFriend").onclick=async()=>{try{const d=await api("/api/friends/add",{method:"POST",body:JSON.stringify({username:$("#friendInput").value})});$("#modal").classList.remove("show");$("#friendInput").value="";openChat(d.user.id)}catch(e){alert(e.message)}};
-$("#logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST"})}catch{}localStorage.removeItem("changliao_token");location.reload()};
-boot();
-</script></body></html>
+const $=s=>document.querySelector(s);
+$("#copy").onclick=async()=>{
+ const name=$("#name").value.trim()||"客户";
+ const pack=$("#pack").value, product=$("#product").value.trim()||"商品/服务", detail=$("#detail").value.trim()||"请客户补充卖点";
+ const text=`你好，我可以为 ${name} 制作一组 AI 短视频广告。
+套餐：${pack}
+商品/服务：${product}
+主要卖点：${detail}
+交付：15–30 秒短视频，包含基础脚本、字幕和画面处理。
+如果你愿意，可以先从 1 条样片开始。`;
+ try{await navigator.clipboard.writeText(text);$("#result").textContent="已复制，可以直接粘贴给客户。"}catch{$("#result").textContent=text}
+};
+</script>
+</body>
+</html>
