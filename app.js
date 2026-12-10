@@ -10,7 +10,10 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth
 scene.add(new THREE.HemisphereLight(0xeaf4ff,0x314052,2.0));
 const sun=new THREE.DirectionalLight(0xfff1d2,3.5);sun.position.set(-70,100,55);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-130;sun.shadow.camera.right=130;sun.shadow.camera.top=130;sun.shadow.camera.bottom=-130;scene.add(sun);
 
-const world=new THREE.Group();scene.add(world),cars=[],npcs=[],labels=document.getElementById('labels');
+const world=new THREE.Group();
+scene.add(world);
+const cars=[], npcs=[];
+const labels=document.getElementById('labels');
 function mat(c,r=.7,m=0){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m})}
 function box(g,x,y,z,w,h,d,c,r=.7,m=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,r,m));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
 function cyl(g,x,y,z,rt,rb,h,c,r=.7,m=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),mat(c,r,m));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
