@@ -56,7 +56,7 @@ function car(x,z,col){
 }
 let cars=[];
 function addCars(){cars=[car(-10,-2,0x17304a),car(10,-2,0x8b151d)]}
-function humanoid(x,z,c,skin=0xd39a78,hair=0x2a211c){
+function nameTag(text){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const ctx=cv.getContext('2d');ctx.clearRect(0,0,256,64);ctx.font='700 30px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillText(text,128,34);ctx.fillStyle='#fff';ctx.fillText(text,128,32);const tx=new THREE.CanvasTexture(cv);tx.minFilter=THREE.LinearFilter;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.position.y=2.75;sp.scale.set(2.8,.7,1);return sp;}\nfunction humanoid(x,z,c,skin=0xd39a78,hair=0x2a211c){
   const g=new THREE.Group();g.position.set(x,0,z);
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.9,12),mat(c));body.position.y=1.15;g.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(skin));head.position.y=1.98;g.add(head);
@@ -119,7 +119,7 @@ requestAnimationFrame(buildNext);
 let yaw=0,third=true,keys={},drag=new Map(),driving=null;addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.onpointerdown=e=>{drag.set(e.pointerId,e.clientX);renderer.domElement.setPointerCapture?.(e.pointerId)};renderer.domElement.onpointermove=e=>{if(drag.has(e.pointerId)){yaw-=(e.clientX-drag.get(e.pointerId))*.0025;drag.set(e.pointerId,e.clientX)}};renderer.domElement.onpointerup=e=>drag.delete(e.pointerId);renderer.domElement.onpointercancel=e=>drag.delete(e.pointerId);for(const ev of ['wheel','gesturestart','gesturechange','gestureend'])renderer.domElement.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 const joyState={x:0,z:0};let jp=null;joyEl.onpointerdown=e=>{jp=e.pointerId;joyEl.setPointerCapture?.(e.pointerId)};joyEl.onpointermove=e=>{if(e.pointerId!==jp)return;const r=joyEl.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.min(43,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joyState.x=Math.cos(a)*l/43;joyState.z=Math.sin(a)*l/43;stickEl.style.transform='translate('+joyState.x*38+'px,'+joyState.z*38+'px)'};joyEl.onpointerup=joyEl.onpointercancel=e=>{if(e.pointerId===jp){jp=null;joyState.x=joyState.z=0;stickEl.style.transform='translate(0,0)'}};
-viewBtn.onclick=()=>third=!third;resetBtn.onclick=()=>{driving=null;player.visible=true;player.position.set(0,0,28);yaw=0};function nearestCar(){let b=null,d0=5;for(const c of cars){const d=player.position.distanceTo(c.position);if(d<d0){d0=d;b=c}}return b}interactBtn.onclick=()=>{if(driving){player.position.set(driving.position.x+4,0,driving.position.z);driving=null;player.visible=true}else{const c=nearestCar();if(c){driving=c;player.visible=false}}};
+viewBtn.onclick=()=>third=!third;resetBtn.onclick=()=>{driving=null;player.visible=true;player.position.set(0,0,28);yaw=0};function nearestCar(){let b=null,d0=5;for(const c of cars){const d=player.position.distanceTo(c.position);if(d<d0){d0=d;b=c}}return b}interactBtn.onclick=()=>{if(driving){player.position.set(driving.position.x+4,0,driving.position.z);driving=null;player.visible=true}else{const n=nearestNpc();if(n){talkNpc();return}const c=nearestCar();if(c){driving=c;player.visible=false}}};
 const clock=new THREE.Clock();let first=true;
 function updateNpcs(dt){
   for(const n of npcs){
