@@ -43,7 +43,8 @@ function kitchen(x,z){box(x,.7,z,3.8,1.4,.65,0xd5d9dc);box(x+1.15,.75,z-.4,.65,.
 rooms.forEach(r=>{const count=Math.max(2,Math.floor(r.w/4));for(let i=0;i<count;i++)monitor(r.x-r.w/2+2.1+i*4,.1,r.z-.9,.0);cabinet(r.x+r.w/2-0.8,r.z+1.0);});
 meetingTable(1,1,5,2);meetingTable(-22,-12,3.8,1.8);sofa(18,1);kitchen(19,4);
 for(let x=-28;x<=28;x+=7) {const l=new THREE.RectAreaLight(0xffffff,3.2,3.2,1);l.position.set(x,4.2,7);l.rotation.x=Math.PI/2;office.add(l)}
-\nconst names=[['张伟','总经理','会议室'],['李娜','财务经理','老板办公室'],['王强','销售经理','销售部'],['陈静','市场经理','市场部'],['赵阳','技术经理','技术部'],['周敏','HR经理','老板办公室'],['刘洋','客服','销售部'],['林浩','开发工程师','技术部'],['苏婷','设计师','市场部'],['何杰','销售专员','销售部'],['杨雪','文案','市场部'],['马超','采购','研发实验室']];
+
+const names=[['张伟','总经理','会议室'],['李娜','财务经理','老板办公室'],['王强','销售经理','销售部'],['陈静','市场经理','市场部'],['赵阳','技术经理','技术部'],['周敏','HR经理','老板办公室'],['刘洋','客服','销售部'],['林浩','开发工程师','技术部'],['苏婷','设计师','市场部'],['何杰','销售专员','销售部'],['杨雪','文案','市场部'],['马超','采购','研发实验室']];
 const roomMap=Object.fromEntries(rooms.map(r=>[r.n,r])),npcs=[],labels=document.getElementById('labels');
 function humanoid(color,skin=0xf0c5a5,hair=0x2b211b,pants=0x26364a,accent=0xffffff){const g=new THREE.Group();
 const torso=new THREE.Mesh(new THREE.BoxGeometry(.58,.72,.34),mat(color,.48));torso.position.y=1.05;torso.castShadow=true;g.add(torso);
