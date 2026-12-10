@@ -51,5 +51,5 @@ const joy=document.getElementById('joystick'),stick=document.getElementById('sti
 function setJoy(e){const r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=42;const d=Math.min(m,Math.hypot(x,y)),a=Math.atan2(y,x);joyX=Math.cos(a)*d/m;joyY=Math.sin(a)*d/m;stick.style.transform='translate('+joyX*34+'px,'+joyY*34+'px)'}
 joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);setJoy(e)});joy.addEventListener('pointermove',e=>{if(e.buttons)setJoy(e)});joy.addEventListener('pointerup',()=>{joyX=joyY=0;stick.style.transform='translate(0,0)'});
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});canvas.addEventListener('pointermove',e=>{if(drag){cam+=(e.clientX-lastX)*.006;lastX=e.clientX}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
-document.getElementById('startup').style.display='none'; update();
+const boot=document.getElementById('boot'); if(boot) boot.style.display='none'; document.body.classList.add('game-ready'); update();
 })();
