@@ -67,6 +67,15 @@ app.post("/api/auth/login", (req, res) => {
   res.json({ token, user: safeUser(u) });
 });
 
+app.post("/api/auth/guest", (_req, res) => {
+  const username = "guest_" + crypto.randomBytes(5).toString("hex");
+  const u = { id: id(), username, name: "畅聊用户", avatar: "🙂", passwordHash: "", createdAt: now() };
+  users.set(username, u);
+  const token = id();
+  sessions.set(token, u.id);
+  res.json({ token, user: safeUser(u) });
+});
+
 app.get("/api/me", (req, res) => {
   const uid = sessions.get(String(req.headers.authorization || "").replace(/^Bearer\s+/i, ""));
   const u = [...users.values()].find(x => x.id === uid);
