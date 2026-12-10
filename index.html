@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI WorkFlow｜AI 商业自动化</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg"></div>
+<header class="nav">
+  <div class="brand"><span class="logo">✦</span><span>AI WorkFlow</span></div>
+  <nav><a href="#features">功能</a><a href="#tasks">发布任务</a><a href="#pricing">套餐</a></nav>
+  <button class="ghost" onclick="openLogin()">登录</button>
+</header>
+<main>
+<section class="hero">
+  <div class="eyebrow">AI BUSINESS AUTOMATION</div>
+  <h1>让 AI 替你完成<br><span>真正能交付的工作</span></h1>
+  <p>从接单、分析、报价到交付，把重复工作交给 AI Agent。先做事，再规模化赚钱。</p>
+  <div class="hero-actions"><button class="primary" onclick="scrollToTask()">立即发布任务 <b>→</b></button><button class="secondary" onclick="demo()">观看演示</button></div>
+  <div class="trust"><span>⚡ 自动分析</span><span>◉ 自动报价</span><span>✓ 交付管理</span><span>↗ 收入统计</span></div>
+</section>
+
+<section id="features" class="section">
+ <div class="section-head"><div><div class="eyebrow">CORE ENGINE</div><h2>一套系统，完成整个工作流</h2></div><p>把“有人下单”变成“AI 自动推进任务”。</p></div>
+ <div class="grid">
+  <article class="card"><div class="icon">01</div><h3>AI 接单</h3><p>客户提交需求，AI 自动识别类型、难度、交付时间和风险。</p></article>
+  <article class="card"><div class="icon">02</div><h3>智能报价</h3><p>根据任务复杂度生成报价和交付方案，减少人工沟通。</p></article>
+  <article class="card"><div class="icon">03</div><h3>Agent 执行</h3><p>把任务拆成多个步骤，让 AI 连续执行并记录进度。</p></article>
+  <article class="card"><div class="icon">04</div><h3>收入中心</h3><p>统一查看订单、完成量、收入、成本和会员状态。</p></article>
+ </div>
+</section>
+
+<section id="tasks" class="section workspace">
+ <div class="section-head"><div><div class="eyebrow">AI TASK DESK</div><h2>发布一个任务</h2></div><span class="live"><i></i> AI 引擎在线</span></div>
+ <div class="task-layout">
+  <div class="panel form-panel">
+   <label>你需要 AI 完成什么？</label>
+   <textarea id="task" placeholder="例如：帮我做一个餐厅官网，包含菜单、预约和联系方式……"></textarea>
+   <div class="chips"><button onclick="fill('做一个电商产品详情页，并生成销售文案')">电商页面</button><button onclick="fill('把这份中文资料整理成英文商务报告')">商务报告</button><button onclick="fill('为我的小店设计一套短视频推广方案')">营销方案</button></div>
+   <button class="primary full" onclick="analyzeTask()">让 AI 分析任务 <b>→</b></button>
+  </div>
+  <div class="panel result-panel" id="result">
+   <div class="empty"><div class="orb">✦</div><h3>等待任务</h3><p>提交需求后，AI 会给出任务类型、预估时间和建议报价。</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="pricing" class="section pricing">
+ <div class="section-head"><div><div class="eyebrow">PRICING</div><h2>简单的会员模式</h2></div></div>
+ <div class="price-grid">
+  <div class="price"><h3>Starter</h3><div class="amount">£9<span>/月</span></div><p>适合个人试用</p><ul><li>30 个 AI 任务</li><li>基础 Agent</li><li>任务记录</li></ul><button class="secondary" onclick="choosePlan('Starter')">选择套餐</button></div>
+  <div class="price featured"><div class="tag">最受欢迎</div><h3>Pro</h3><div class="amount">£29<span>/月</span></div><p>适合个人创作者</p><ul><li>300 个 AI 任务</li><li>高级 Agent</li><li>自动报价</li><li>收入中心</li></ul><button class="primary" onclick="choosePlan('Pro')">开始使用</button></div>
+  <div class="price"><h3>Business</h3><div class="amount">£79<span>/月</span></div><p>适合小团队</p><ul><li>团队工作区</li><li>更高任务额度</li><li>API / 自动化</li></ul><button class="secondary" onclick="choosePlan('Business')">联系开通</button></div>
+ </div>
+</section>
+</main>
+<footer><span>© 2026 AI WorkFlow</span><span>AI 做事，而不只是聊天。</span></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
