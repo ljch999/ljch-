@@ -44,7 +44,7 @@ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.45,1,8,16),mat(0x16253a,.5
 let yaw=0,third=true,keys={},dragPointers=new Map(),lastX=0,driving=null;
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.onpointerdown=e=>{dragPointers.set(e.pointerId,e.clientX);renderer.domElement.setPointerCapture?.(e.pointerId);e.preventDefault()};
-renderer.domElement.onpointermove=e=>{if(dragPointers.has(e.pointerId)){const px=dragPointers.get(e.pointerId);yaw-=(e.clientX-px)*.006;dragPointers.set(e.pointerId,e.clientX);e.preventDefault()}};
+renderer.domElement.onpointermove=e=>{if(dragPointers.has(e.pointerId)){const px=dragPointers.get(e.pointerId);yaw-=(e.clientX-px)*.0025;dragPointers.set(e.pointerId,e.clientX);e.preventDefault()}};
 renderer.domElement.onpointerup=e=>dragPointers.delete(e.pointerId);
 renderer.domElement.onpointercancel=e=>dragPointers.delete(e.pointerId);
 for(const ev of ['wheel','gesturestart','gesturechange','gestureend'])renderer.domElement.addEventListener(ev,e=>e.preventDefault(),{passive:false});
