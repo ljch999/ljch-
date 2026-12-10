@@ -7,8 +7,8 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;background:#071018;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
 #game{position:fixed;inset:0}canvas{display:block}.ui{position:fixed;inset:0;pointer-events:none}
 .top{display:none}.panel{pointer-events:auto;background:#070b12b8;backdrop-filter:blur(12px);border:1px solid #ffffff18;border-radius:9px;padding:5px 7px;box-shadow:0 10px 35px #0008}.brand{font-weight:900;font-size:9px}.stats{display:flex;gap:6px;font-size:8px;color:#cbd5e1}.stats b{color:#ffd166}
-.hint{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);padding:12px 16px;border-radius:12px;background:#000b;border:1px solid #fff2;font-size:13px;opacity:0;transition:.2s;text-align:center;white-space:nowrap}.hint.show{opacity:1}
-.help{position:absolute;left:12px;bottom:12px;color:#c4cfdf;font-size:12px;line-height:1.55;text-shadow:0 2px 8px #000}.controls{position:absolute;right:12px;bottom:12px;display:flex;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid #ffffff24;background:#080d16e8;color:#fff;padding:10px 12px;border-radius:11px;font-weight:800}.btn.active{background:#16385b}
+.hint{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);padding:5px 8px;border-radius:8px;background:#0007;border:1px solid #fff1;font-size:9px;opacity:0;transition:.2s;text-align:center;white-space:nowrap}.hint.show{opacity:1}
+.help{position:absolute;left:12px;bottom:12px;color:#c4cfdf;font-size:10px;opacity:.65;line-height:1.55;text-shadow:0 2px 8px #000}.controls{position:absolute;right:12px;bottom:12px;display:flex;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid #ffffff24;background:#080d16e8;color:#fff;padding:10px 12px;border-radius:11px;font-weight:800}.btn.active{background:#16385b}
 .touch{display:none;position:absolute;left:15px;bottom:74px;width:132px;height:132px;border-radius:50%;border:1px solid #fff2;background:#fff1;pointer-events:auto}.stick{position:absolute;left:44px;top:44px;width:44px;height:44px;border-radius:50%;background:#ffffff38}
 @media(max-width:700px){.stats{gap:6px;font-size:10px}.help{bottom:10px;max-width:210px}.touch{display:block}.controls{bottom:10px;max-width:205px}.btn{padding:9px 10px}}
 <style>.drawer{position:absolute;top:70px;right:12px;width:290px;max-width:calc(100vw - 24px);transform:translateX(315px);transition:.28s cubic-bezier(.2,.8,.2,1);pointer-events:auto}.drawer.open{transform:translateX(0)}.tabs{display:flex;gap:6px;margin-bottom:9px}.tab{flex:1;border:1px solid #ffffff16;background:#ffffff08;color:#b8c5d8;padding:8px;border-radius:10px;font-weight:800}.tab.on{background:linear-gradient(135deg,#1c6fd1,#7048d9);color:#fff}.card{background:linear-gradient(145deg,#0b111bd9,#111a28d9);border:1px solid #ffffff18;border-radius:16px;padding:13px;box-shadow:0 18px 50px #0008}.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff0d}.row:last-child{border-bottom:0}.muted{font-size:11px;color:#91a0b5}.value{font-weight:900}.mini{border:1px solid #ffffff1d;background:#ffffff0b;color:#fff;padding:7px 9px;border-radius:9px;font-size:11px;font-weight:800}.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:#0a111ce8;border:1px solid #ffffff20;padding:10px 14px;border-radius:12px;font-size:12px;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.menu{position:absolute;right:12px;top:12px;pointer-events:auto}.menu .btn{padding:9px 11px}@media(max-width:700px){.drawer{top:62px}.top .brand{max-width:190px;font-size:12px}}</style></head>
@@ -67,7 +67,7 @@ function makeCar(x,z,color,name){
  const body=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.05,2.15),M(color,.28,.75));body.castShadow=true;g.add(body);
  const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,.85,1.8),M(0x111722,.16,.35));cab.position.y=.78;cab.castShadow=true;g.add(cab);
  for(const wx of [-1.8,1.8])for(const wz of [-1.08,1.08]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.38,24),M(0x080a0d,.35,.25));w.rotation.z=Math.PI/2;w.position.set(wx,-.58,wz);g.add(w)}
- const l=label(name,3.8);l.position.y=2.7;g.add(l);scene.add(g);cars.push(g);return g
+ const l=label(name,2.2);l.position.y=2.35;g.add(l);scene.add(g);cars.push(g);return g
 }
 makeCar(-10,-2,0x17283e,'超跑');makeCar(10,-2,0x8b1118,'红色跑车');makeCar(0,6,0xc5c8cc,'豪华轿车');
 
@@ -80,7 +80,7 @@ const player=new THREE.Group();player.position.set(0,0,28);scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.05,8,16),M(0x1b2638));body.position.y=1.25;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),M(0xd9a27f));head.position.y=2.25;player.add(head);
 const jacket=new THREE.Mesh(new THREE.BoxGeometry(.85,1.1,.55),M(0x111b27,.55,.15));jacket.position.y=1.25;player.add(jacket);
-const pname=label('贺思杰',3.5);pname.position.y=3.4;player.add(pname);
+const pname=label('贺思杰',1.9);pname.position.y=3.05;player.add(pname);
 
 let keys={},third=true,yaw=0,drag=false,lastX=0,driving=null,inside=false;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});
