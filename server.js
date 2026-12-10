@@ -1,67 +1,169 @@
 import express from "express";
 import cors from "cors";
-import { WebSocketServer } from "ws";
 import http from "http";
+import { WebSocketServer } from "ws";
+import crypto from "crypto";
 
-const app=express();
+const app = express();
 app.use(cors());
-app.use(express.json({limit:"1mb"}));
-const port=process.env.PORT||10000;
-const apiKey=process.env.OPENAI_API_KEY;
+app.use(express.json({ limit: "5mb" }));
+const port = Number(process.env.PORT || 10000);
 
-app.get("/health",(_req,res)=>res.json({ok:true,service:"remote-assistance-signaling",ws:"/ws",aiConfigured:Boolean(apiKey)}));
+const users = new Map();
+const sessions = new Map();
+const messages = new Map();
+const groups = new Map();
+const sockets = new Map();
 
-// Consent-based pairing/signaling. No screen data is stored on the server.
-const sessions=new Map();
-const makeCode=()=>String(Math.floor(100000+Math.random()*900000));
-const makeToken=()=>crypto.randomUUID();
+const id = () => crypto.randomUUID();
+const hash = (value) => crypto.createHash("sha256").update(String(value)).digest("hex");
+const now = () => new Date().toISOString();
+const keyFor = (a, b) => [a, b].sort().join(":");
+const safeUser = (u) => ({ id: u.id, username: u.username, name: u.name, avatar: u.avatar, createdAt: u.createdAt });
 
-app.post("/api/session/create",(_req,res)=>{
-  let code; do{code=makeCode()}while(sessions.has(code));
-  const token=makeToken(); sessions.set(code,{controller:null,target:null,authorized:false,createdAt:Date.now(),controllerToken:token,targetToken:null});
-  res.json({code,token,expiresIn:600});
-});
-
-app.post("/api/session/revoke",(req,res)=>{
-  const code=String(req.body?.code||""); const s=sessions.get(code);
-  if(!s)return res.status(404).json({error:"会话不存在"});
-  s.authorized=false; for(const ws of [s.controller,s.target]){try{ws?.send(JSON.stringify({type:"session_revoked"}));ws?.close()}catch{}}
-  sessions.delete(code); res.json({ok:true});
-});
-
-const server=http.createServer(app);
-const wss=new WebSocketServer({server,path:"/ws"});
-const send=(ws,msg)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(msg))};
-
-wss.on("connection",(ws,req)=>{
-  const u=new URL(req.url,"http://localhost"); const code=u.searchParams.get("code"); const role=u.searchParams.get("role"); const token=u.searchParams.get("token");
-  const s=sessions.get(code);
-  if(!s||!["controller","target"].includes(role)){send(ws,{type:"error",error:"无效会话"});return ws.close()}
-  if(role==="controller" && token!==s.controllerToken){send(ws,{type:"error",error:"控制端令牌无效"});return ws.close()}
-  if(role==="target"){
-    if(!s.targetToken)s.targetToken=makeToken();
-    if(token!==s.targetToken){send(ws,{type:"error",error:"被控端令牌无效"});return ws.close()}
+function seed() {
+  if (users.size) return;
+  const demo = [
+    ["jiacheng", "佳成", "👤", "jiacheng123"],
+    ["xiaoming", "小明", "🙂", "123456"],
+    ["xiaohong", "小红", "🌸", "123456"]
+  ];
+  for (const [username, name, avatar, password] of demo) {
+    const u = { id: id(), username, name, avatar, passwordHash: hash(password), createdAt: now() };
+    users.set(username, u);
   }
-  s[role]=ws; send(ws,{type:"paired",code,authorized:s.authorized});
-  const other=role==="controller"?s.target:s.controller; send(other,{type:"peer_connected",role});
-  ws.on("message",raw=>{
-    let m; try{m=JSON.parse(raw.toString())}catch{return}
-    if(m.type==="authorize" && role==="target"){
-      s.authorized=true; send(s.controller,{type:"authorized"}); send(ws,{type:"authorized"}); return;
-    }
-    if(m.type==="revoke" && role==="target"){
-      s.authorized=false; send(s.controller,{type:"session_revoked"}); send(ws,{type:"session_revoked"}); return;
-    }
-    if(["offer","answer","ice","input"].includes(m.type)){
-      if(m.type==="input" && !s.authorized)return;
-      send(other,{...m});
-    }
-  });
-  ws.on("close",()=>{if(s[role]===ws)s[role]=null; const peer=role==="controller"?s.target:s.controller; send(peer,{type:"peer_disconnected"}); if(!s.controller&&!s.target)sessions.delete(code)});
+}
+seed();
+
+app.get("/health", (_req, res) => res.json({
+  ok: true,
+  service: "changliao-chat-api",
+  ws: "/ws",
+  users: users.size,
+  conversations: messages.size
+}));
+
+app.post("/api/auth/register", (req, res) => {
+  const username = String(req.body?.username || "").trim().toLowerCase();
+  const password = String(req.body?.password || "");
+  const name = String(req.body?.name || username).trim().slice(0, 40);
+  if (!/^[a-z0-9_]{3,24}$/.test(username)) return res.status(400).json({ error: "账号需为3-24位字母、数字或下划线" });
+  if (password.length < 6) return res.status(400).json({ error: "密码至少6位" });
+  if (users.has(username)) return res.status(409).json({ error: "账号已存在" });
+  const u = { id: id(), username, name: name || username, avatar: "🙂", passwordHash: hash(password), createdAt: now() };
+  users.set(username, u);
+  const token = id();
+  sessions.set(token, u.id);
+  res.json({ token, user: safeUser(u) });
 });
 
-app.post("/api/employee",async(req,res)=>{const employee=String(req.body?.employee||"").trim(),task=String(req.body?.task||"").trim(),requestKey=String(req.body?.apiKey||"").trim(),effectiveKey=requestKey||apiKey;if(!task)return res.status(400).json({error:"请输入工作要求"});if(!effectiveKey)return res.status(503).json({error:"请先在网站输入并保存 OpenAI API Key"});
-const roles={sales:"销售员：负责客户需求分析、报价、成交策略和跟进话术。",support:"客服员：负责客户问题、工单整理、标准回复和服务总结。",marketing:"营销员：负责营销策略、广告文案、内容计划和推广执行。",analyst:"分析师：负责资料整理、业务数据分析、结论和管理建议。",hr:"招聘员：负责岗位分析、候选人筛选标准、面试方案和候选人摘要。",developer:"开发员：负责需求拆解、技术方案、代码说明和测试计划。"};
-try{const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+effectiveKey},body:JSON.stringify({model:"gpt-5-mini",input:[{role:"system",content:[{type:"input_text",text:"你是一名企业AI员工。你的任务不是闲聊，而是把老板交代的工作拆解并给出可直接使用的结果。员工角色："+(roles[employee]||roles.analyst)+" 返回严格JSON，字段必须为 summary、steps（4个具体执行步骤）、output。output 要尽可能给出可直接复制使用的成果，不要只说建议。不要声称你完成了现实世界中无法实际执行的操作。"}]},{role:"user",content:[{type:"input_text",text:task}]}],text:{format:{type:"json_object"}}})});const d=await r.json();if(!r.ok)return res.status(502).json({error:d?.error?.message||"AI请求失败"});const text=d.output_text||d.output?.flatMap(x=>x.content||[]).find(x=>x.type==="output_text")?.text;if(!text)throw Error("AI没有返回结果");res.json(JSON.parse(text))}catch(e){res.status(500).json({error:e.message||"AI员工执行失败"})}});
+app.post("/api/auth/login", (req, res) => {
+  const username = String(req.body?.username || "").trim().toLowerCase();
+  const password = String(req.body?.password || "");
+  const u = users.get(username);
+  if (!u || u.passwordHash !== hash(password)) return res.status(401).json({ error: "账号或密码错误" });
+  const token = id();
+  sessions.set(token, u.id);
+  res.json({ token, user: safeUser(u) });
+});
 
-server.listen(port,"0.0.0.0",()=>console.log("Remote Assistance API listening on "+port));
+app.get("/api/me", (req, res) => {
+  const uid = sessions.get(String(req.headers.authorization || "").replace(/^Bearer\s+/i, ""));
+  const u = [...users.values()].find(x => x.id === uid);
+  if (!u) return res.status(401).json({ error: "未登录" });
+  res.json({ user: safeUser(u) });
+});
+
+function auth(req, res, next) {
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  const uid = sessions.get(token);
+  const u = [...users.values()].find(x => x.id === uid);
+  if (!u) return res.status(401).json({ error: "请先登录" });
+  req.user = u; req.token = token; next();
+}
+
+app.post("/api/auth/logout", auth, (req, res) => {
+  sessions.delete(req.token);
+  res.json({ ok: true });
+});
+
+app.get("/api/users", auth, (req, res) => {
+  const q = String(req.query.q || "").trim().toLowerCase();
+  const list = [...users.values()]
+    .filter(u => u.id !== req.user.id && (!q || u.username.includes(q) || u.name.toLowerCase().includes(q)))
+    .slice(0, 50).map(safeUser);
+  res.json({ users: list });
+});
+
+app.get("/api/conversations", auth, (req, res) => {
+  const out = [];
+  for (const [key, list] of messages) {
+    if (!key.split(":").includes(req.user.id) || !list.length) continue;
+    const last = list[list.length - 1];
+    const otherId = key.split(":").find(x => x !== req.user.id);
+    const other = [...users.values()].find(u => u.id === otherId);
+    if (other) out.push({ id: key, type: "direct", user: safeUser(other), last });
+  }
+  out.sort((a, b) => new Date(b.last.createdAt) - new Date(a.last.createdAt));
+  res.json({ conversations: out });
+});
+
+app.get("/api/messages/:userId", auth, (req, res) => {
+  const other = [...users.values()].find(u => u.id === req.params.userId);
+  if (!other) return res.status(404).json({ error: "用户不存在" });
+  res.json({ messages: messages.get(keyFor(req.user.id, other.id)) || [] });
+});
+
+app.post("/api/messages", auth, (req, res) => {
+  const to = String(req.body?.to || "");
+  const text = String(req.body?.text || "").trim();
+  const other = [...users.values()].find(u => u.id === to);
+  if (!other) return res.status(404).json({ error: "用户不存在" });
+  if (!text) return res.status(400).json({ error: "消息不能为空" });
+  const msg = { id: id(), type: "text", from: req.user.id, to, text: text.slice(0, 4000), createdAt: now(), status: "sent" };
+  const key = keyFor(req.user.id, to);
+  const list = messages.get(key) || [];
+  list.push(msg); messages.set(key, list.slice(-500));
+  broadcast(to, { type: "message", message: msg });
+  res.json({ message: msg });
+});
+
+app.post("/api/friends/add", auth, (req, res) => {
+  const username = String(req.body?.username || "").trim().toLowerCase();
+  const target = users.get(username);
+  if (!target) return res.status(404).json({ error: "找不到该用户" });
+  if (target.id === req.user.id) return res.status(400).json({ error: "不能添加自己" });
+  res.json({ ok: true, user: safeUser(target), message: "已找到用户，可以开始聊天" });
+});
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server, path: "/ws" });
+const send = (ws, msg) => { if (ws?.readyState === 1) ws.send(JSON.stringify(msg)); };
+function broadcast(uid, msg) {
+  const set = sockets.get(uid);
+  if (!set) return;
+  for (const ws of set) send(ws, msg);
+}
+
+wss.on("connection", (ws, req) => {
+  const u = new URL(req.url, "http://localhost");
+  const token = u.searchParams.get("token") || "";
+  const uid = sessions.get(token);
+  const user = [...users.values()].find(x => x.id === uid);
+  if (!user) { send(ws, { type: "error", error: "未登录" }); return ws.close(); }
+  if (!sockets.has(uid)) sockets.set(uid, new Set());
+  sockets.get(uid).add(ws);
+  send(ws, { type: "ready", user: safeUser(user) });
+  ws.on("message", raw => {
+    try {
+      const m = JSON.parse(raw.toString());
+      if (m.type === "ping") return send(ws, { type: "pong" });
+    } catch {}
+  });
+  ws.on("close", () => {
+    const set = sockets.get(uid); set?.delete(ws);
+    if (set && !set.size) sockets.delete(uid);
+  });
+});
+
+server.listen(port, "0.0.0.0", () => console.log("Changliao Chat API listening on " + port));
