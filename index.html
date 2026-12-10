@@ -1,66 +1,19 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070b14">
-<title>AI商机雷达｜找到适合你的赚钱机会</title>
-<meta name="description" content="AI商机雷达：根据你的技能、预算和时间，生成可执行的赚钱项目、客户画像、报价和7天行动计划。">
-<style>
-:root{--bg:#070b14;--panel:#0d1422;--panel2:#111b2c;--line:#22314a;--text:#f7f9ff;--muted:#91a2ba;--a:#7c6cff;--b:#25d6b3;--gold:#ffd166}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 0,#24306b 0,transparent 32%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}a{text-decoration:none;color:inherit}.wrap{width:min(1120px,92vw);margin:auto}.nav{height:72px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;font-size:18px}.brand i{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,var(--a),var(--b));font-style:normal;margin-right:9px}.links{display:flex;gap:22px;color:var(--muted);font-size:14px}.btn{border:1px solid var(--line);background:#121d30;color:#fff;padding:12px 17px;border-radius:11px;font-weight:800;cursor:pointer}.primary{border:0;background:linear-gradient(135deg,var(--a),var(--b))}.hero{padding:78px 0 45px;text-align:center}.eyebrow{font-size:12px;color:#a99fff;font-weight:900;letter-spacing:.16em}.hero h1{font-size:clamp(46px,8vw,82px);line-height:1;letter-spacing:-.055em;margin:17px 0}.hero h1 span{background:linear-gradient(90deg,#a79dff,#4be4ca);-webkit-background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:18px;line-height:1.7;max-width:700px;margin:0 auto}.actions{margin-top:26px;display:flex;justify-content:center;gap:11px;flex-wrap:wrap}.radar{margin:45px auto 0;max-width:850px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,#111a2d,#0a101b);padding:18px;box-shadow:0 30px 90px #0009}.radarhead{display:flex;justify-content:space-between;padding:10px;color:var(--muted);font-size:12px}.opps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.opp{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:17px}.opp b{display:block;font-size:17px;margin:7px 0}.tag{display:inline-block;padding:5px 8px;border-radius:99px;background:#182b46;color:#9bd3ff;font-size:11px}.money{font-size:22px;font-weight:900}.section{padding:60px 0}.section h2{font-size:36px;margin:0 0 8px}.sub{color:var(--muted);line-height:1.7}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}.card{background:linear-gradient(180deg,#0e1727,#0a111e);border:1px solid var(--line);border-radius:17px;padding:22px}.icon{font-size:28px}.card h3{margin:10px 0 7px}.small{font-size:13px;color:var(--muted);line-height:1.7}.finder{display:grid;grid-template-columns:280px 1fr;gap:16px;margin-top:25px}.box{background:#0b1320;border:1px solid var(--line);border-radius:17px;padding:20px}.field{margin-bottom:15px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}input,select,textarea{width:100%;background:#070d17;border:1px solid var(--line);color:#fff;border-radius:10px;padding:12px;outline:none}textarea{min-height:90px;resize:vertical}.result{display:none}.score{font-size:38px;font-weight:900}.plan{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}.step{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:12px}.step strong{display:block;margin-bottom:5px}.price{font-size:32px;font-weight:900;margin:14px 0}.footer{text-align:center;color:#60718a;padding:35px 0 65px;font-size:12px}@media(max-width:800px){.links{display:none}.opps,.grid{grid-template-columns:1fr}.finder{grid-template-columns:1fr}.hero{padding-top:48px}.plan{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<header class="wrap nav"><a class="brand" href="#"><i>雷</i>AI商机雷达</a><nav class="links"><a href="#how">怎么赚钱</a><a href="#finder">机会扫描</a><a href="#pricing">收费</a></nav><a class="btn primary" href="#finder">扫描机会</a></header>
-<main>
-<section class="wrap hero">
-<div class="eyebrow">AI OPPORTUNITY RADAR</div>
-<h1>别再想“做什么”<br><span>让 AI 帮你找机会。</span></h1>
-<p>输入你的技能、预算和每天能投入的时间，系统给你筛选适合的赚钱项目，并生成客户、报价和 7 天行动计划。</p>
-<div class="actions"><a class="btn primary" href="#finder">免费扫描我的机会</a><a class="btn" href="#how">看看怎么赚钱</a></div>
-<div class="radar"><div class="radarhead"><span>实时机会面板 · Demo</span><span>● 正在扫描</span></div><div class="opps">
-<div class="opp"><span class="tag">低成本</span><b>本地商家 AI 获客</b><span class="small">给餐厅、美容店、维修店做自动获客。</span><div class="money">£300–£1,500/月</div></div>
-<div class="opp"><span class="tag">学生友好</span><b>AI 简历/PPT 工作室</b><span class="small">标准化交付，适合碎片时间。</span><div class="money">£15–£80/单</div></div>
-<div class="opp"><span class="tag">可做 SaaS</span><b>行业 AI 小工具</b><span class="small">解决一个细分行业的重复工作。</span><div class="money">£9.99+/月</div></div>
-</div></div>
-</section>
-<section class="section wrap" id="how"><h2>它帮你解决什么？</h2><p class="sub">不是给你一堆泛泛的“副业清单”，而是从你的条件倒推最适合的项目。</p><div class="grid">
-<div class="card"><div class="icon">🎯</div><h3>机会匹配</h3><p class="small">根据技能、预算、时间和目标收入筛选项目。</p></div>
-<div class="card"><div class="icon">💷</div><h3>定价方案</h3><p class="small">给出入门价、标准价和月度服务模式。</p></div>
-<div class="card"><div class="icon">👥</div><h3>客户画像</h3><p class="small">告诉你第一批客户应该找谁，以及为什么会买。</p></div>
-<div class="card"><div class="icon">✉️</div><h3>获客话术</h3><p class="small">生成第一条私信、邮件和销售沟通脚本。</p></div>
-<div class="card"><div class="icon">📅</div><h3>7天计划</h3><p class="small">把想法变成每天可以完成的小任务。</p></div>
-<div class="card"><div class="icon">📈</div><h3>收入路径</h3><p class="small">估算需要多少客户、订单或订阅才能达到目标。</p></div>
-</div></section>
-<section class="section wrap" id="finder"><h2>扫描你的赚钱机会</h2><p class="sub">先用 Demo 版本验证产品流程；后续可接入真正 AI 和实时市场数据。</p>
-<div class="finder"><div class="box">
-<div class="field"><label>你会什么？</label><input id="skill" placeholder="例如：剪辑、编程、英语、销售"></div>
-<div class="field"><label>启动预算</label><select id="budget"><option>£0–£50</option><option>£50–£200</option><option>£200–£500</option><option>£500+</option></select></div>
-<div class="field"><label>每天时间</label><select id="hours"><option>1小时</option><option>2小时</option><option>4小时</option><option>8小时</option></select></div>
-<div class="field"><label>目标收入</label><input id="target" placeholder="例如 £1,000/月"></div>
-<button class="btn primary" id="scan" style="width:100%">开始扫描</button>
-</div>
-<div class="box result" id="result"><span class="tag">匹配完成</span><h3 id="title" style="font-size:26px;margin:10px 0"></h3><div class="score" id="score"></div><div class="small">匹配度</div><p class="small" id="desc"></p><div class="plan" id="plan"></div></div></div>
-</section>
-<section class="section wrap" id="pricing"><h2>商业模式</h2><p class="sub">这个网站本身可以靠订阅和高级报告赚钱。</p><div class="grid">
-<div class="card"><span class="tag">Free</span><h3>免费扫描</h3><div class="price">£0</div><p class="small">每天 1 次机会扫描，展示 3 个结果。</p></div>
-<div class="card"><span class="tag">Pro</span><h3>机会 Pro</h3><div class="price">£9.99/月</div><p class="small">无限扫描、完整赚钱计划、客户画像、销售话术。</p></div>
-<div class="card"><span class="tag">Premium</span><h3>创业报告</h3><div class="price">£29.99/月</div><p class="small">高级机会库、行业分析、自动化工作流和更多 AI 配额。</p></div>
-</div></section>
-</main>
-<footer class="footer">AI商机雷达 · 不保证收益，帮助你更快验证真正的商业机会。</footer>
-<script>
-const $=s=>document.querySelector(s);
-$("#scan").onclick=()=>{
- const skill=$("#skill").value.trim()||"通用技能",budget=$("#budget").value,hours=$("#hours").value,target=$("#target").value.trim()||"£1,000/月";
- let title="AI服务 + 本地商家获客",desc="先把你的技能包装成一个明确服务，找到第一批愿意付钱的客户，再考虑产品化。";
- if(/编程|代码|开发|程序/.test(skill)){title="细分行业 AI 小工具";desc="选择一个你熟悉的行业，只解决一个高频、愿意付费的问题，先做最小版本。";}
- else if(/英语|翻译|语言/.test(skill)){title="AI 翻译与本地化服务";desc="把翻译能力和 AI 工作流结合，为电商、留学、跨境商家提供快速交付。";}
- else if(/设计|图片|视频|剪辑/.test(skill)){title="AI 内容制作服务";desc="把内容生产标准化，面向本地商家或电商卖家按套餐收费。";}
- $("#title").textContent=title;$("#score").textContent=(86+Math.floor(Math.random()*9))+"%";$("#desc").textContent=desc+" 预算："+budget+"；每天："+hours+"；目标："+target+"。";
- const steps=["定义一个可直接购买的服务","找 20 个精准潜在客户","发送第一轮个性化获客信息","完成 3 次需求沟通并调整报价","交付第一个付费订单","整理案例并提高价格","决定继续服务还是产品化"];
- $("#plan").innerHTML=steps.map((x,i)=>'<div class="step"><strong>Day '+(i+1)+'</strong><span class="small">'+x+'</span></div>').join("");
- $("#result").style.display="block";
-};
-</script>
-</body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>my｜贺思杰的富豪人生</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}#game{position:fixed;inset:0}canvas{display:block}.ui{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}.panel{pointer-events:auto;background:#080c14cc;backdrop-filter:blur(12px);border:1px solid #ffffff20;border-radius:15px;padding:11px 14px;box-shadow:0 10px 35px #0008}.brand{font-weight:900}.stats{display:flex;gap:14px;font-size:12px;color:#c7d0df}.stats b{color:#ffd166}.help{position:absolute;left:14px;bottom:14px;color:#aab5c8;font-size:12px;line-height:1.6}.controls{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;pointer-events:auto}.btn{border:1px solid #ffffff22;background:#080c14d9;color:#fff;padding:10px 13px;border-radius:11px;font-weight:800}.hint{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);padding:12px 16px;border-radius:12px;background:#0009;border:1px solid #fff2;font-size:13px;opacity:0;transition:.2s}.hint.show{opacity:1}.touch{display:none;position:absolute;left:16px;bottom:85px;width:130px;height:130px;border-radius:50%;border:1px solid #fff2;background:#fff1;pointer-events:auto}.stick{position:absolute;left:43px;top:43px;width:44px;height:44px;border-radius:50%;background:#ffffff33}@media(max-width:700px){.stats{gap:7px}.help{bottom:14px}.touch{display:block}}</style></head><body><div id="game"></div><div class="ui"><div class="top"><div class="panel brand">💎 my · 贺思杰的富豪人生</div><div class="panel stats"><span>现金 <b>£120M</b></span><span>资产 <b>£860M</b></span><span>公司 <b>12</b></span></div></div><div class="hint" id="hint">走到豪宅门口</div><div class="help">WASD / 方向键：移动　鼠标拖动：转向<br>手机：左下虚拟摇杆　右下切换视角</div><div class="touch" id="touch"><div class="stick" id="stick"></div></div><div class="controls"><button class="btn" id="view">第三人称</button><button class="btn" id="reset">重置位置</button></div></div><script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d4);scene.fog=new THREE.Fog(0x91b7d4,55,180);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.getElementById('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x46505a,2.2));const sun=new THREE.DirectionalLight(0xfff0cf,3.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),box=(x,y,z,sx,sy,sz,c,m=0)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c,.72,m));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o},cyl=(x,y,z,r,h,c)=>{let o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat(c));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x3b6746,.95));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function label(txt,scale=7){let c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;x.fillStyle='#fff';x.font='bold 48px sans-serif';x.textAlign='center';x.fillText(txt,256,72);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.scale.set(scale,scale/4,1);return s}
+box(0,4.5,-28,42,9,22,0xe7e1d3);box(0,9.5,-28,44,1,24,0x252b36,.5);box(0,2,-16.85,4.5,4,.35,0x39281f,.1);let sign=label('贺思杰豪宅');sign.position.set(0,11,-17);scene.add(sign);
+function tree(x,z){cyl(x,1,z,.45,2,0x6c452a);let a=cyl(x,3,z,2.2,4,0x1c5d38);a.scale.y=1.3}for(let i=0;i<18;i++){let x=(i%2?1:-1)*(28+(i%4)*5),z=-42+(i*11)%70;tree(x,z)}
+function car(x,z,c){let g=new THREE.Group();g.position.set(x,.75,z);let b=new THREE.Mesh(new THREE.BoxGeometry(5,1.05,2.1),mat(c,.3,.65));b.castShadow=true;g.add(b);let cab=new THREE.Mesh(new THREE.BoxGeometry(2.5,.8,1.8),mat(0x111822,.2,.3));cab.position.y=.75;g.add(cab);for(let wx of [-1.75,1.75])for(let wz of [-1.05,1.05]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.35,24),mat(0x090b0f,.4,.3));w.rotation.z=Math.PI/2;w.position.set(wx,-.55,wz);g.add(w)}scene.add(g)}car(-10,-2,0x14233a);car(10,-2,0x8b1118);car(0,5,0xc5c8cc);
+box(-15,.2,12,12,.4,8,0x55585e);box(15,.2,12,12,.4,8,0x55585e);
+const player=new THREE.Group();player.position.set(0,0,22);scene.add(player);let body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.05,8,16),mat(0x1b2638));body.position.y=1.25;player.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),mat(0xd9a27f));head.position.y=2.25;player.add(head);let jacket=new THREE.Mesh(new THREE.BoxGeometry(.85,1.1,.55),mat(0x101820,.55,.1));jacket.position.y=1.25;player.add(jacket);let name=label('贺思杰',3.5);name.position.y=3.4;player.add(name);
+let keys={},third=true,yaw=0,dragging=false,lastX=0;addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);renderer.domElement.onpointerdown=e=>{dragging=true;lastX=e.clientX};addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+view.onclick=()=>{third=!third;view.textContent=third?'第三人称':'第一人称'};reset.onclick=()=>player.position.set(0,0,22);
+let joy={x:0,z:0};touch.onpointermove=e=>{let r=touch.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*l/42;joy.z=Math.sin(a)*l/42;stick.style.transform=`translate(${joy.x*40}px,${joy.z*40}px)`};touch.onpointerup=()=>{joy={x:0,z:0};stick.style.transform='translate(0,0)'};
+let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),x=(keys.d?1:0)-(keys.a?1:0)+joy.x,z=(keys.s?1:0)-(keys.w?1:0)+joy.z,v=new THREE.Vector3(x,0,z);if(v.length()){v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,dt*8);player.rotation.y=Math.atan2(v.x,v.z)}player.position.x=THREE.MathUtils.clamp(player.position.x,-34,34);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,34);let target=player.position.clone();target.y+=1.3;if(third){let off=new THREE.Vector3(0,4.2,8.5).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(off),.12);camera.lookAt(target)}else{camera.position.lerp(target.clone().add(new THREE.Vector3(0,.55,0)),.2);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=-.08}let near=player.position.distanceTo(new THREE.Vector3(0,0,-16))<7;hint.textContent=near?'🏠 点击门进入豪宅（场景开发中）':'WASD 移动 · 拖动转向';hint.classList.toggle('show',near);renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
