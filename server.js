@@ -13,7 +13,9 @@ app.get("/health", (_req, res) => res.json({ ok: true, aiConfigured: Boolean(api
 app.post("/api/analyze", async (req, res) => {
   const task = String(req.body?.task || "").trim();
   if (!task) return res.status(400).json({ error: "请输入任务需求" });
-  if (!apiKey) return res.status(503).json({ error: "AI 服务尚未配置，请在后台设置 OPENAI_API_KEY" });
+  const requestKey = String(req.body?.apiKey || "").trim();
+  const effectiveKey = requestKey || apiKey;
+  if (!effectiveKey) return res.status(503).json({ error: "请先在网站输入并保存 OpenAI API Key" });
 
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
