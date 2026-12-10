@@ -79,7 +79,7 @@ for(let x of [-18,-14,14,18])for(let z of [9,15])cyl(x,.6,z,.35,1.2,0xdbc18b);
 const player=new THREE.Group();player.position.set(0,0,28);scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.05,8,16),M(0x1b2638));body.position.y=1.25;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),M(0xd9a27f));head.position.y=2.25;player.add(head);
-const jacket=new THREE.Mesh(new THREE.BoxGeometry(.85,1.1,.55),M(0x111b27,.55,.15));jacket.position.y=1.25;player.add(jacket);
+const jacket=new THREE.Mesh(new THREE.BoxGeometry(.85,1.1,.55),M(0x111b27,.55,.15));jacket.position.y=1.25;player.add(jacket);const pname=label('贺思杰',1.15);pname.position.y=3.0;player.add(pname);
 
 
 let keys={},third=true,yaw=0,drag=false,lastX=0,driving=null,inside=false;
