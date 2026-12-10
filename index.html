@@ -1,17 +1,16 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111827"><title>CEO：公司人生</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101827"><title>CEO：公司人生 3D</title><link rel="stylesheet" href="styles.css"></head>
 <body>
 <div id="game">
-  <canvas id="world"></canvas>
-  <div class="hud">
-    <div class="brand">👑 <b>CEO：公司人生</b><span>DAY <strong id="day">1</strong></span></div>
-    <div class="stats"><span>💷 <b id="cash">100,000</b></span><span>👥 <b id="staff">12</b></span><span>⭐ Lv.<b id="level">1</b></span></div>
-  </div>
-  <div class="objective"><b>今日目标</b><span id="objective">让公司开始运转</span></div>
-  <div id="speech" class="speech hidden"></div>
+  <div id="scene"></div>
+  <div class="hud"><div class="brand">👑 <b>CEO：公司人生</b><span>DAY <strong id="day">1</strong></span></div><div class="stats"><span>💷 <b id="cash">100,000</b></span><span>👥 <b id="staff">12</b></span><span>⭐ Lv.<b id="level">1</b></span></div></div>
+  <div class="objective"><b>今日目标</b><span id="objective">巡视公司，了解员工工作</span></div>
+  <div id="labels"></div>
   <div id="interact" class="interact hidden"><b id="interactName"></b><button onclick="talkToTarget()">💬 交谈</button><button onclick="assignTarget()">📋 下任务</button></div>
-  <div id="eventBox" class="event hidden"><div id="eventText"></div><div id="eventBtns"></div></div>
-  <div class="controls"><div id="joystick"><div id="stick"></div></div><button class="action" onclick="interact()">✋</button></div>
-  <div class="tips">拖动左下摇杆移动老板 · 靠近员工后点击 ✋</div>
   <div id="dialog" class="dialog hidden"><div class="dialog-card"><button class="close" onclick="closeDialog()">×</button><div id="dialogRole"></div><h2 id="dialogName"></h2><div id="dialogText"></div><div id="dialogChoices"></div></div></div>
-</div><script src="app.js"></script></body></html>
+  <div class="controls"><div id="joystick"><div id="stick"></div></div><div class="rightButtons"><button id="action" class="action" onclick="interact()">✋</button><button id="camBtn" class="smallAction" onclick="toggleCamera()">🎥</button></div></div>
+  <div class="tips">左下摇杆控制老板 · 右侧按钮互动 · 可旋转/缩放镜头</div>
+</div>
+<script type="module" src="app.js"></script>
+</body></html>
