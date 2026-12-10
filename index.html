@@ -12,18 +12,72 @@ const gameEl=document.getElementById('game'),joyEl=document.getElementById('joy'
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d4);scene.fog=new THREE.Fog(0x91b7d4,45,120);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,400);
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:innerWidth>700,powerPreference:'low-power',failIfMajorPerformanceCaveat:false})}catch(e){fail();throw e}
-const mobile=innerWidth<=700;renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1:1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;gameEl.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1:1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;gameEl.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xeaf6ff,0x33402f,2.0));const sun=new THREE.DirectionalLight(0xffefcf,2.5);sun.position.set(-35,55,25);sun.castShadow=!mobile;if(!mobile)sun.shadow.mapSize.set(512,512);scene.add(sun);
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const box=(p,s,c,r=.7,m=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(...s),mat(c,r,m));o.position.set(...p);o.castShadow=!mobile;o.receiveShadow=!mobile;scene.add(o);return o};
 const cyl=(p,r,h,c)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,mobile?12:20),mat(c));o.position.set(...p);o.castShadow=!mobile;o.receiveShadow=!mobile;scene.add(o);return o};
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x426b4b,.98));ground.rotation.x=-Math.PI/2;ground.receiveShadow=!mobile;scene.add(ground);
-box([0,.04,34],[180,.08,16],0x252a30,.95);box([0,.05,0],[10,.08,70],0x454a50,.95);for(let z=-28;z<50;z+=8)box([0,.1,z],[.35,.04,4],0xd8cea3,.8);
-function tree(x,z){cyl([x,1,z],.42,2,0x654329);const a=cyl([x,3,z],2.1,4.2,0x1e6038);a.scale.y=1.25}for(let i=0;i<(mobile?8:14);i++){const x=(i%2?1:-1)*(27+(i%5)*5),z=-55+(i*19)%110;tree(x,z)}
-const hz=-28;box([-13,4.5,hz],[14,9,22],0xe7e0d3);box([13,4.5,hz],[14,9,22],0xe7e0d3);box([0,4.5,hz-10],[42,9,2],0xe7e0d3);box([0,4.5,hz+10],[42,9,2],0xe7e0d3);box([0,9.3,hz],[44,1,24],0x252b34,.35,.5);box([0,2.2,hz+10.9],[4.5,4.4,.4],0x3a281e,.4);for(const x of [-18,-12,12,18])box([x,5,hz+11.1],[4,2.4,.2],0x1f5e7b,.18,.35);box([0,.2,hz+16],[16,.25,7],0x237d9c,.1,.3);box([0,1,hz-2],[9,1.6,3],0x8b5b39,.5);
-function car(x,z,c){const g=new THREE.Group();g.position.set(x,.65,z);const b=new THREE.Mesh(new THREE.BoxGeometry(5,1,2.1),mat(c,.25,.75));g.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,1.75),mat(0x111722,.15,.35));cab.position.y=.72;g.add(cab);for(const xw of [-1.75,1.75])for(const zw of [-1.02,1.02]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.35,12),mat(0x08090b,.35,.25));w.rotation.z=Math.PI/2;w.position.set(xw,-.52,zw);g.add(w)}scene.add(g);return g}const cars=[car(-10,-2,0x17304a),car(10,-2,0x8b151d)];
-function humanoid(x,z,c,skin=0xd39a78,hair=0x2a211c){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.9,12),mat(c));body.position.y=1.15;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(skin));head.position.y=1.98;g.add(head);const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.355,16,8,0,Math.PI*2,0,Math.PI*.48),mat(hair));hairCap.position.y=2.05;g.add(hairCap);for(const sx of [-.18,.18]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.62,6,8),mat(c));arm.position.set(sx,1.17,0);g.add(arm)}for(const sx of [-.2,.2]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.72,6,8),mat(0x202532));leg.position.set(sx,.52,0);g.add(leg)}return g}
+
+// 分区构建：先显示最小可玩场景，再逐帧加入远处内容，避免启动时一次性占满内存/CPU。
+const mobile=innerWidth<=700;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(mobile?140:180,mobile?140:180),mat(0x426b4b,.98));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=!mobile;scene.add(ground);
+
+function addRoad(){
+  box([0,.04,34],[mobile?150:180,.08,16],0x252a30,.95);
+  box([0,.05,0],[10,.08,70],0x454a50,.95);
+  for(let z=-28;z<50;z+=8)box([0,.1,z],[.35,.04,4],0xd8cea3,.8);
+}
+function tree(x,z){
+  cyl([x,1,z],.42,2,0x654329);
+  const a=cyl([x,3,z],2.1,4.2,0x1e6038);a.scale.y=1.25;
+}
+function addTrees(){
+  const count=mobile?8:14;
+  for(let i=0;i<count;i++){const x=(i%2?1:-1)*(27+(i%5)*5),z=-55+(i*19)%110;tree(x,z)}
+}
+function addMansion(){
+  const hz=-28;
+  box([-13,4.5,hz],[14,9,22],0xe7e0d3);box([13,4.5,hz],[14,9,22],0xe7e0d3);
+  box([0,4.5,hz-10],[42,9,2],0xe7e0d3);box([0,4.5,hz+10],[42,9,2],0xe7e0d3);
+  box([0,9.3,hz],[44,1,24],0x252b34,.35,.5);box([0,2.2,hz+10.9],[4.5,4.4,.4],0x3a281e,.4);
+  for(const x of [-18,-12,12,18])box([x,5,hz+11.1],[4,2.4,.2],0x1f5e7b,.18,.35);
+  box([0,.2,hz+16],[16,.25,7],0x237d9c,.1,.3);box([0,1,hz-2],[9,1.6,3],0x8b5b39,.5);
+}
+function car(x,z,col){
+  const g=new THREE.Group();g.position.set(x,.65,z);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(5,1,2.1),mat(col,.25,.75));g.add(b);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,1.75),mat(0x111722,.15,.35));cab.position.y=.72;g.add(cab);
+  for(const xw of [-1.75,1.75])for(const zw of [-1.02,1.02]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.35,12),mat(0x08090b,.35,.25));
+    w.rotation.z=Math.PI/2;w.position.set(xw,-.52,zw);g.add(w);
+  }
+  scene.add(g);return g;
+}
+let cars=[];
+function addCars(){cars=[car(-10,-2,0x17304a),car(10,-2,0x8b151d)]}
+function humanoid(x,z,c,skin=0xd39a78,hair=0x2a211c){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.9,12),mat(c));body.position.y=1.15;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(skin));head.position.y=1.98;g.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.355,16,8,0,Math.PI*2,0,Math.PI*.48),mat(hair));hairCap.position.y=2.05;g.add(hairCap);
+  for(const sx of [-.18,.18]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.62,6,8),mat(c));arm.position.set(sx,1.17,0);g.add(arm)}
+  for(const sx of [-.2,.2]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.72,6,8),mat(0x202532));leg.position.set(sx,.52,0);g.add(leg)}
+  return g;
+}
 const player=humanoid(0,28,0x16253a,0xd9a17d,0x171313);scene.add(player);
+
+// 分帧加入场景：每一步都让浏览器先有机会渲染，降低黑屏/卡死概率。
+const buildQueue=[addRoad,addMansion,addTrees,addCars];
+let buildIndex=0;
+function buildNext(){
+  if(failed)return;
+  if(buildIndex<buildQueue.length){
+    try{buildQueue[buildIndex++]();}catch(e){console.error(e)}
+    requestAnimationFrame(buildNext);
+  }
+}
+requestAnimationFrame(buildNext);
 let yaw=0,third=true,keys={},drag=new Map(),driving=null;addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.onpointerdown=e=>{drag.set(e.pointerId,e.clientX);renderer.domElement.setPointerCapture?.(e.pointerId)};renderer.domElement.onpointermove=e=>{if(drag.has(e.pointerId)){yaw-=(e.clientX-drag.get(e.pointerId))*.0025;drag.set(e.pointerId,e.clientX)}};renderer.domElement.onpointerup=e=>drag.delete(e.pointerId);renderer.domElement.onpointercancel=e=>drag.delete(e.pointerId);for(const ev of ['wheel','gesturestart','gesturechange','gestureend'])renderer.domElement.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 const joyState={x:0,z:0};let jp=null;joyEl.onpointerdown=e=>{jp=e.pointerId;joyEl.setPointerCapture?.(e.pointerId)};joyEl.onpointermove=e=>{if(e.pointerId!==jp)return;const r=joyEl.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.min(43,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joyState.x=Math.cos(a)*l/43;joyState.z=Math.sin(a)*l/43;stickEl.style.transform='translate('+joyState.x*38+'px,'+joyState.z*38+'px)'};joyEl.onpointerup=joyEl.onpointercancel=e=>{if(e.pointerId===jp){jp=null;joyState.x=joyState.z=0;stickEl.style.transform='translate(0,0)'}};
