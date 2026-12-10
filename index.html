@@ -16,6 +16,7 @@
 <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.181.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d4);scene.fog=new THREE.Fog(0x91b7d4,55,180);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;game.appendChild(renderer.domElement);
@@ -36,6 +37,26 @@ box([0,.2,hz+16],[16,.25,7],0x237d9c,.1,.3);box([0,1,hz-2],[9,1.6,3],0x8b5b39,.5
 function car(x,z,c){const g=new THREE.Group();g.position.set(x,.65,z);const b=new THREE.Mesh(new THREE.BoxGeometry(5,1,2.1),mat(c,.25,.75));b.castShadow=true;g.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,1.75),mat(0x111722,.15,.35));cab.position.y=.72;g.add(cab);for(const xw of [-1.75,1.75])for(const zw of [-1.02,1.02]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.35,20),mat(0x08090b,.35,.25));w.rotation.z=Math.PI/2;w.position.set(xw,-.52,zw);g.add(w)}scene.add(g);return g}
 const cars=[car(-10,-2,0x17304a),car(10,-2,0x8b151d),car(0,5,0xc7cbd0)];
 const npcs=[];
+const gltfLoader=new GLTFLoader();
+const avatarBase='https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/';
+const avatarFiles={sophia:'sophia_formal.glb',mia:'mia_smart.glb',priya:'priya_casual.glb',aisha:'aisha_formal.glb',daniel:'daniel_formal.glb',marcus:'marcus_formal.glb',arjun:'arjun_smart.glb',ryan:'ryan_smart.glb'};
+function loadAvatar(host,person){
+  const file=avatarFiles[person]||avatarFiles.daniel;
+  gltfLoader.load(avatarBase+file,g=>{
+    const model=g.scene;
+    model.scale.setScalar(1);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    host.children.slice().forEach(ch=>host.remove(ch));
+    host.add(model);
+    host.userData.avatar=model;
+    if(g.animations?.length){
+      const mixer=new THREE.AnimationMixer(model);
+      const idle=g.animations.find(a=>/idle|stand/i.test(a.name))||g.animations[0];
+      mixer.clipAction(idle).play();
+      host.userData.mixer=mixer;
+    }
+  },undefined,()=>{});
+}
 function humanoid(x,z,c,skin=0xd39a78,hair=0x2a211c){const g=new THREE.Group();g.position.set(x,0,z);
 const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.9,16),mat(c,.72));body.position.y=1.15;g.add(body);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.18,12),mat(skin));neck.position.y=1.68;g.add(neck);
@@ -45,11 +66,11 @@ for(const sx of [-.18,.18]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.
 for(const sx of [-.2,.2]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.72,8,12),mat(0x202532));leg.position.set(sx,0.52,0);g.add(leg)}
 const shoeMat=mat(0x111318,.55,.15);for(const sx of [-.2,.2]){const shoe=new THREE.Mesh(new THREE.BoxGeometry(.25,.13,.42),shoeMat);shoe.position.set(sx,.12,.08);g.add(shoe)}
 return g}
-function npc(x,z,c,skin=0xd39a78,hair=0x2a211c){const g=humanoid(x,z,c,skin,hair);g.userData={home:new THREE.Vector3(x,0,z),phase:Math.random()*6.28,speed:.3+Math.random()*.3};scene.add(g);npcs.push(g)}
+function npc(x,z,c,skin=0xd39a78,hair=0x2a211c,person='daniel'){const g=humanoid(x,z,c,skin,hair);g.userData={home:new THREE.Vector3(x,0,z),phase:Math.random()*6.28,speed:.3+Math.random()*.3};scene.add(g);npcs.push(g);loadAvatar(g,person)}
 
-npc(-22,3,0x1e385e,0xd39a78,0x211b18);npc(22,4,0x6c2930,0xb97955,0x3a2118);npc(-28,-8,0x2b5238,0xe0ae82,0x161616);npc(28,-12,0x856426,0x8f6048,0x2b1c16);npc(-25,20,0x47346d,0xe0b08c,0x49301f);npc(25,23,0x67462f,0xc98c68,0x181b1b);
+npc(-22,3,0x1e385e,0xd39a78,0x211b18,'sophia');npc(22,4,0x6c2930,0xb97955,0x3a2118,'daniel');npc(-28,-8,0x2b5238,0xe0ae82,0x161616,'mia');npc(28,-12,0x856426,0x8f6048,0x2b1c16,'marcus');npc(-25,20,0x47346d,0xe0b08c,0x49301f,'priya');npc(25,23,0x67462f,0xc98c68,0x181b1b,'arjun');
 function updateNPC(t){for(const n of npcs){const h=n.userData.home,p=n.position,tx=h.x+Math.sin(t*n.userData.speed+n.userData.phase)*5,tz=h.z+Math.cos(t*n.userData.speed*.8+n.userData.phase)*5,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(d>.4){p.x+=dx/d*.014;p.z+=dz/d*.014;n.rotation.y=Math.atan2(dx,dz)}}}
-const player=humanoid(0,28,0x16253a,0xd9a17d,0x171313);player.position.set(0,0,28);scene.add(player);
+const player=humanoid(0,28,0x16253a,0xd9a17d,0x171313);player.position.set(0,0,28);scene.add(player);loadAvatar(player,'daniel');
 let yaw=0,third=true,keys={},dragPointers=new Map(),lastX=0,driving=null;
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.onpointerdown=e=>{dragPointers.set(e.pointerId,e.clientX);renderer.domElement.setPointerCapture?.(e.pointerId);e.preventDefault()};
@@ -66,7 +87,7 @@ view.onclick=()=>third=!third;reset.onclick=()=>{driving=null;player.visible=tru
 function nearestCar(){let best=null,d0=5;for(const c of cars){const d=player.position.distanceTo(c.position);if(d<d0){d0=d;best=c}}return best}
 interact.onclick=()=>{if(driving){player.position.set(driving.position.x+4,0,driving.position.z);driving=null;player.visible=true;return}const c=nearestCar();if(c){driving=c;player.visible=false}};
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=performance.now()/1000;updateNPC(t);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=performance.now()/1000;updateNPC(t);for(const n of npcs){if(n.userData.mixer)n.userData.mixer.update(dt)}if(player.userData.mixer)player.userData.mixer.update(dt);
 let x=(keys.d?1:0)-(keys.a?1:0)+joyState.x,z=(keys.s?1:0)-(keys.w?1:0)+joyState.z;
 if(driving){const steer=(keys.a?-1:0)+(keys.d?1:0)+joyState.x;const f=(keys.w?1:0)-(keys.s?1:0)-joyState.z*.7;driving.rotation.y-=steer*dt*1.35;const v=new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),driving.rotation.y);driving.position.addScaledVector(v,f*dt*14)}else if(x||z){const v=new THREE.Vector3(x,0,z).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,dt*8);player.rotation.y=Math.atan2(v.x,v.z)}
 const s=driving?driving.position:player.position,target=s.clone();target.y+=driving?1.1:1.25;
