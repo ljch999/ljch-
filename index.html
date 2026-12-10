@@ -1,19 +1,134 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>my｜贺思杰的富豪人生</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}#game{position:fixed;inset:0}canvas{display:block}.ui{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}.panel{pointer-events:auto;background:#080c14cc;backdrop-filter:blur(12px);border:1px solid #ffffff20;border-radius:15px;padding:11px 14px;box-shadow:0 10px 35px #0008}.brand{font-weight:900}.stats{display:flex;gap:14px;font-size:12px;color:#c7d0df}.stats b{color:#ffd166}.help{position:absolute;left:14px;bottom:14px;color:#aab5c8;font-size:12px;line-height:1.6}.controls{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;pointer-events:auto}.btn{border:1px solid #ffffff22;background:#080c14d9;color:#fff;padding:10px 13px;border-radius:11px;font-weight:800}.hint{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);padding:12px 16px;border-radius:12px;background:#0009;border:1px solid #fff2;font-size:13px;opacity:0;transition:.2s}.hint.show{opacity:1}.touch{display:none;position:absolute;left:16px;bottom:85px;width:130px;height:130px;border-radius:50%;border:1px solid #fff2;background:#fff1;pointer-events:auto}.stick{position:absolute;left:43px;top:43px;width:44px;height:44px;border-radius:50%;background:#ffffff33}@media(max-width:700px){.stats{gap:7px}.help{bottom:14px}.touch{display:block}}</style></head><body><div id="game"></div><div class="ui"><div class="top"><div class="panel brand">💎 my · 贺思杰的富豪人生</div><div class="panel stats"><span>现金 <b>£120M</b></span><span>资产 <b>£860M</b></span><span>公司 <b>12</b></span></div></div><div class="hint" id="hint">走到豪宅门口</div><div class="help">WASD / 方向键：移动　鼠标拖动：转向<br>手机：左下虚拟摇杆　右下切换视角</div><div class="touch" id="touch"><div class="stick" id="stick"></div></div><div class="controls"><button class="btn" id="view">第三人称</button><button class="btn" id="reset">重置位置</button></div></div><script type="module">
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>my｜贺思杰的富豪人生</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071018;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}.ui{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.panel{pointer-events:auto;background:#070b12d9;backdrop-filter:blur(12px);border:1px solid #ffffff20;border-radius:14px;padding:10px 13px;box-shadow:0 10px 35px #0008}.brand{font-weight:900}.stats{display:flex;gap:12px;font-size:12px;color:#cbd5e1}.stats b{color:#ffd166}
+.hint{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);padding:12px 16px;border-radius:12px;background:#000b;border:1px solid #fff2;font-size:13px;opacity:0;transition:.2s;text-align:center;white-space:nowrap}.hint.show{opacity:1}
+.help{position:absolute;left:12px;bottom:12px;color:#c4cfdf;font-size:12px;line-height:1.55;text-shadow:0 2px 8px #000}.controls{position:absolute;right:12px;bottom:12px;display:flex;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid #ffffff24;background:#080d16e8;color:#fff;padding:10px 12px;border-radius:11px;font-weight:800}.btn.active{background:#16385b}
+.touch{display:none;position:absolute;left:15px;bottom:74px;width:132px;height:132px;border-radius:50%;border:1px solid #fff2;background:#fff1;pointer-events:auto}.stick{position:absolute;left:44px;top:44px;width:44px;height:44px;border-radius:50%;background:#ffffff38}
+@media(max-width:700px){.stats{gap:6px;font-size:10px}.help{bottom:10px;max-width:210px}.touch{display:block}.controls{bottom:10px;max-width:205px}.btn{padding:9px 10px}}
+</style></head>
+<body><div id="game"></div><div class="ui">
+<div class="top"><div class="panel brand">💎 my · 贺思杰的富豪人生</div><div class="panel stats"><span>现金 <b>£120M</b></span><span>资产 <b>£860M</b></span><span>公司 <b>12</b></span></div></div>
+<div class="hint" id="hint"></div><div class="help">WASD / 方向键：移动　鼠标拖动：转向<br>靠近车辆按「上车」驾驶　靠近豪宅按「进屋」<br>手机：左下虚拟摇杆</div>
+<div class="touch" id="touch"><div class="stick" id="stick"></div></div>
+<div class="controls"><button class="btn" id="enter">进屋</button><button class="btn" id="drive">上车</button><button class="btn" id="view">第三人称</button><button class="btn" id="reset">重置</button></div>
+</div>
+<script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d4);scene.fog=new THREE.Fog(0x91b7d4,55,180);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.getElementById('game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xeaf5ff,0x46505a,2.2));const sun=new THREE.DirectionalLight(0xfff0cf,3.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),box=(x,y,z,sx,sy,sz,c,m=0)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c,.72,m));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o},cyl=(x,y,z,r,h,c)=>{let o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat(c));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x3b6746,.95));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function label(txt,scale=7){let c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;x.fillStyle='#fff';x.font='bold 48px sans-serif';x.textAlign='center';x.fillText(txt,256,72);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.scale.set(scale,scale/4,1);return s}
-box(0,4.5,-28,42,9,22,0xe7e1d3);box(0,9.5,-28,44,1,24,0x252b36,.5);box(0,2,-16.85,4.5,4,.35,0x39281f,.1);let sign=label('贺思杰豪宅');sign.position.set(0,11,-17);scene.add(sign);
-function tree(x,z){cyl(x,1,z,.45,2,0x6c452a);let a=cyl(x,3,z,2.2,4,0x1c5d38);a.scale.y=1.3}for(let i=0;i<18;i++){let x=(i%2?1:-1)*(28+(i%4)*5),z=-42+(i*11)%70;tree(x,z)}
-function car(x,z,c){let g=new THREE.Group();g.position.set(x,.75,z);let b=new THREE.Mesh(new THREE.BoxGeometry(5,1.05,2.1),mat(c,.3,.65));b.castShadow=true;g.add(b);let cab=new THREE.Mesh(new THREE.BoxGeometry(2.5,.8,1.8),mat(0x111822,.2,.3));cab.position.y=.75;g.add(cab);for(let wx of [-1.75,1.75])for(let wz of [-1.05,1.05]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.35,24),mat(0x090b0f,.4,.3));w.rotation.z=Math.PI/2;w.position.set(wx,-.55,wz);g.add(w)}scene.add(g)}car(-10,-2,0x14233a);car(10,-2,0x8b1118);car(0,5,0xc5c8cc);
-box(-15,.2,12,12,.4,8,0x55585e);box(15,.2,12,12,.4,8,0x55585e);
-const player=new THREE.Group();player.position.set(0,0,22);scene.add(player);let body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.05,8,16),mat(0x1b2638));body.position.y=1.25;player.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),mat(0xd9a27f));head.position.y=2.25;player.add(head);let jacket=new THREE.Mesh(new THREE.BoxGeometry(.85,1.1,.55),mat(0x101820,.55,.1));jacket.position.y=1.25;player.add(jacket);let name=label('贺思杰',3.5);name.position.y=3.4;player.add(name);
-let keys={},third=true,yaw=0,dragging=false,lastX=0;addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);renderer.domElement.onpointerdown=e=>{dragging=true;lastX=e.clientX};addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
-view.onclick=()=>{third=!third;view.textContent=third?'第三人称':'第一人称'};reset.onclick=()=>player.position.set(0,0,22);
-let joy={x:0,z:0};touch.onpointermove=e=>{let r=touch.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*l/42;joy.z=Math.sin(a)*l/42;stick.style.transform=`translate(${joy.x*40}px,${joy.z*40}px)`};touch.onpointerup=()=>{joy={x:0,z:0};stick.style.transform='translate(0,0)'};
-let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),x=(keys.d?1:0)-(keys.a?1:0)+joy.x,z=(keys.s?1:0)-(keys.w?1:0)+joy.z,v=new THREE.Vector3(x,0,z);if(v.length()){v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,dt*8);player.rotation.y=Math.atan2(v.x,v.z)}player.position.x=THREE.MathUtils.clamp(player.position.x,-34,34);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,34);let target=player.position.clone();target.y+=1.3;if(third){let off=new THREE.Vector3(0,4.2,8.5).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(off),.12);camera.lookAt(target)}else{camera.position.lerp(target.clone().add(new THREE.Vector3(0,.55,0)),.2);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=-.08}let near=player.position.distanceTo(new THREE.Vector3(0,0,-16))<7;hint.textContent=near?'🏠 点击门进入豪宅（场景开发中）':'WASD 移动 · 拖动转向';hint.classList.toggle('show',near);renderer.render(scene,camera)}animate();
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d4);scene.fog=new THREE.Fog(0x91b7d4,65,210);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.getElementById('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x34403a,2.3));const sun=new THREE.DirectionalLight(0xfff0d0,3.5);sun.position.set(-40,65,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+
+const M=(c,r=.65,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const box=(x,y,z,sx,sy,sz,c,r=.65,m=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),M(c,r,m));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
+const cyl=(x,y,z,r,h,c)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),M(c));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
+function label(t,s=5){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;x.fillStyle='#fff';x.font='bold 46px sans-serif';x.textAlign='center';x.fillText(t,256,72);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sp.scale.set(s,s/4,1);return sp}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),M(0x3d6a48,.98));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// road and driveway
+box(0,.03,38,260,.05,18,0x272b31,.95);box(0,.04,6,13,.06,70,0x44484d,.95);
+for(let z=-25;z<50;z+=8)box(0,.08,z,.45,.04,4,0xd9d0a5,.8);
+
+// trees
+function tree(x,z){cyl(x,1,z,.45,2,0x69452a);const a=cyl(x,3.1,z,2.1,4.3,0x1d6039);a.scale.y=1.25}
+for(let i=0;i<30;i++){const x=(i%2?1:-1)*(28+(i%5)*5),z=-55+(i*17)%105;tree(x,z)}
+
+// mansion shell: front wall split around door, side/rear walls, floors, roof
+const houseZ=-30;
+box(-14,4.5,houseZ,14,9,22,0xe8e2d5,.7);box(14,4.5,houseZ,14,9,22,0xe8e2d5,.7);
+box(0,4.5,houseZ-10,14,9,2,0xe8e2d5,.7);box(0,4.5,houseZ+10,42,9,2,0xe8e2d5,.7);
+box(0,9.3,houseZ,44,1,24,0x242b35,.35,.5);box(0,0.15,houseZ,42,.3,22,0xb6aa98,.8);
+box(-8,4.5,houseZ+10,1,9,2,0xe8e2d5);box(8,4.5,houseZ+10,1,9,2,0xe8e2d5);
+const door=box(0,2.2,houseZ+10.9,4.8,4.4,.45,0x3b281e,.4,.05);let sign=label('贺思杰豪宅',7);sign.position.set(0,11,houseZ+10.5);scene.add(sign);
+
+// windows
+for(const x of [-18,-12,12,18]){box(x,5,houseZ+11.05,4,2.5,.25,0x1e5a78,.18,.35);box(x,5,houseZ-11.05,4,2.5,.25,0x1e5a78,.18,.35)}
+for(const z of [houseZ-6,houseZ,houseZ+6]){box(-21.05,5,z,.25,2.5,4,0x1e5a78,.18,.35);box(21.05,5,z,.25,2.5,4,0x1e5a78,.18,.35)}
+
+// interior furniture
+box(-8,.8,houseZ-1,8,1.5,3,0x8b5a38,.5);box(8,.8,houseZ-1,8,1.5,3,0x8b5a38,.5);
+box(0,.12,houseZ+4,10,.12,6,0x7c5b43,.8);box(0,2,houseZ+4,10,.12,6,0x7c5b43,.8);
+for(let x of [-4,0,4]){cyl(x,1.4,houseZ+4,.08,2.5,0xc4b27a)}
+box(-13,2,houseZ-5,3.5,4,0x161c27,.45);box(-13,4.2,houseZ-5,3.7,.12,4,0x222a35,.3);
+let tv=box(-12.98,3.7,houseZ-5,3.1,1.8,.12,0x090b10,.15,.5);
+let pool=box(0,.18,houseZ+16,16,.2,7,0x237a9b,.12,.25);
+
+// cars
+const cars=[];
+function makeCar(x,z,color,name){
+ const g=new THREE.Group();g.position.set(x,.8,z);g.userData={name,driven:false,baseY:.8};
+ const body=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.05,2.15),M(color,.28,.75));body.castShadow=true;g.add(body);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,.85,1.8),M(0x111722,.16,.35));cab.position.y=.78;cab.castShadow=true;g.add(cab);
+ for(const wx of [-1.8,1.8])for(const wz of [-1.08,1.08]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.38,24),M(0x080a0d,.35,.25));w.rotation.z=Math.PI/2;w.position.set(wx,-.58,wz);g.add(w)}
+ const l=label(name,3.8);l.position.y=2.7;g.add(l);scene.add(g);cars.push(g);return g
+}
+makeCar(-10,-2,0x17283e,'超跑');makeCar(10,-2,0x8b1118,'红色跑车');makeCar(0,6,0xc5c8cc,'豪华轿车');
+
+// garden objects
+box(-16,.2,12,11,.4,8,0x5c6064);box(16,.2,12,11,.4,8,0x5c6064);
+for(let x of [-18,-14,14,18])for(let z of [9,15])cyl(x,.6,z,.35,1.2,0xdbc18b);
+
+// player
+const player=new THREE.Group();player.position.set(0,0,28);scene.add(player);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.05,8,16),M(0x1b2638));body.position.y=1.25;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),M(0xd9a27f));head.position.y=2.25;player.add(head);
+const jacket=new THREE.Mesh(new THREE.BoxGeometry(.85,1.1,.55),M(0x111b27,.55,.15));jacket.position.y=1.25;player.add(jacket);
+const pname=label('贺思杰',3.5);pname.position.y=3.4;player.add(pname);
+
+let keys={},third=true,yaw=0,drag=false,lastX=0,driving=null,inside=false;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.onpointerdown=e=>{drag=true;lastX=e.clientX};addEventListener('pointerup',()=>drag=false);
+addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+view.onclick=()=>{third=!third;view.textContent=third?'第三人称':'第一人称'};
+reset.onclick=()=>{driving=null;inside=false;player.visible=true;player.position.set(0,0,28);hint.classList.remove('show')};
+enter.onclick=()=>{if(nearDoor())interact()};
+drive.onclick=()=>{if(driving)exitCar();else enterCar()};
+
+function nearDoor(){return player.position.distanceTo(new THREE.Vector3(0,0,houseZ+12))<6}
+function nearCar(){let best=null,bd=6;for(const c of cars){let d=player.position.distanceTo(new THREE.Vector3(c.position.x,0,c.position.z));if(d<bd){bd=d;best=c}}return best}
+function interact(){if(driving){exitCar();return}if(nearDoor()){inside=!inside;player.position.set(0,0,inside?houseZ+4:houseZ+14);return}enterCar()}
+function enterCar(){const c=nearCar();if(!c)return;driving=c;player.visible=false;drive.classList.add('active');drive.textContent='下车';}
+function exitCar(){if(!driving)return;player.position.set(driving.position.x+4,0,driving.position.z);driving.userData.driven=false;driving=null;player.visible=true;drive.classList.remove('active');drive.textContent='上车'}
+
+let joy={x:0,z:0},touching=false;
+touch.onpointerdown=()=>touching=true;touch.onpointermove=e=>{if(!touching)return;const r=touch.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.min(43,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*l/43;joy.z=Math.sin(a)*l/43;stick.style.transform='translate('+joy.x*40+'px,'+joy.z*40+'px)'};
+addEventListener('pointerup',()=>{touching=false;joy={x:0,z:0};stick.style.transform='translate(0,0)'});
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ let x=(keys.d?1:0)-(keys.a?1:0)+joy.x,z=(keys.s?1:0)-(keys.w?1:0)+joy.z;
+ if(driving){
+   const steer=(keys.a?-1:0)+(keys.d?1:0)+joy.x;
+   const throttle=(keys.w?1:0)-(keys.s?.65:0)-Math.abs(joy.z)<0?0:0;
+   let f=(keys.w?1:0)-(keys.s?1:0)-joy.z*.7;
+   driving.rotation.y-=steer*dt*1.4;
+   const forward=new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),driving.rotation.y);
+   driving.position.addScaledVector(forward,f*dt*14);
+   driving.position.x=THREE.MathUtils.clamp(driving.position.x,-48,48);driving.position.z=THREE.MathUtils.clamp(driving.position.z,-70,65);
+ }else if(x||z){
+   let v=new THREE.Vector3(x,0,z);v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,dt*8);player.rotation.y=Math.atan2(v.x,v.z);
+ }
+ if(!driving){player.position.x=THREE.MathUtils.clamp(player.position.x,-48,48);player.position.z=THREE.MathUtils.clamp(player.position.z,-68,60)}
+ const subject=driving?driving.position:player.position;let msg='';
+ if(driving)msg='🚗 '+driving.userData.name+' 驾驶中 · WASD 控制 · 点击「下车」';
+ else if(nearDoor())msg=inside?'🏠 豪宅内部 · 点击「进屋」返回庭院':'🏠 豪宅入口 · 点击「进屋」';
+ else if(nearCar())msg='🚗 '+nearCar().userData.name+' · 点击「上车」或按 E';
+ else msg='WASD 移动 · 拖动转向';
+ hint.textContent=msg;hint.classList.add('show');
+ const target=subject.clone();target.y+=driving?1.1:1.35;
+ if(third){const dist=driving?10:8.5;const off=new THREE.Vector3(0,driving?4.5:4.1,dist).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(off),.12);camera.lookAt(target)}
+ else{camera.position.lerp(target.clone().add(new THREE.Vector3(0,.55,0)),.2);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=-.08}
+ renderer.render(scene,camera);
+}
+animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
