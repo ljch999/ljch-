@@ -33,20 +33,43 @@ rooms.forEach((r,ri)=>{
 for(let x=-30;x<=30;x+=10){box(x,0.05,25,5,.1,.35,0x8e7359);plant(x,22)}
 const corridor=box(0,.06,7,54,.12,2.4,0xb8aa93);corridor.receiveShadow=true;
 
-const names=[['张伟','总经理','会议室'],['李娜','财务经理','老板办公室'],['王强','销售经理','销售部'],['陈静','市场经理','市场部'],['赵阳','技术经理','技术部'],['周敏','HR经理','老板办公室'],['刘洋','客服','销售部'],['林浩','开发工程师','技术部'],['苏婷','设计师','市场部'],['何杰','销售专员','销售部'],['杨雪','文案','市场部'],['马超','采购','研发实验室']];
+
+// realistic office props
+function monitor(x,y,z,rot=0){const g=new THREE.Group();const screen=box(0,1.05,0,0.72,.5,.06,0x151a21,g,mat(0x151a21,.28,.35));screen.rotation.y=rot;const stand=box(0,.78,0,.08,.25,.08,0x555c66,g);g.position.set(x,y,z);g.rotation.y=rot;g.traverse(o=>o.castShadow=true);office.add(g)}
+function cabinet(x,z){box(x,.8,z,1.0,1.6,.5,0xb8bec6);for(let y=.4;y<1.5;y+=.35)box(x,y,z-.27,.72,.025,.025,0x68717b)}
+function meetingTable(x,z,w=5,d=2){box(x,.68,z,w,.14,d,0x5b4638);for(const sx of[-1,1])for(const sz of[-.7,.7])box(x+sx*(w/2-.3),.32,z+sz*(d/2-.3),.12,.6,.12,0x3d3028)}
+function sofa(x,z){box(x,.52,z,3.5,.55,1.0,0x5a6170);box(x,.9,z-.4,3.5,.35,.22,0x4a5160);box(x-1.55,.72,z,.35,.7,1.0,0x4a5160);box(x+1.55,.72,z,.35,.7,1.0,0x4a5160)}
+function kitchen(x,z){box(x,.7,z,3.8,1.4,.65,0xd5d9dc);box(x+1.15,.75,z-.4,.65,.9,.55,0x252a30);box(x-1.2,.82,z-.4,.75,1.0,.5,0x30353a)}
+rooms.forEach(r=>{const count=Math.max(2,Math.floor(r.w/4));for(let i=0;i<count;i++)monitor(r.x-r.w/2+2.1+i*4,.1,r.z-.9,.0);cabinet(r.x+r.w/2-0.8,r.z+1.0);});
+meetingTable(1,1,5,2);meetingTable(-22,-12,3.8,1.8);sofa(18,1);kitchen(19,4);
+for(let x=-28;x<=28;x+=7) {const l=new THREE.RectAreaLight(0xffffff,3.2,3.2,1);l.position.set(x,4.2,7);l.rotation.x=Math.PI/2;office.add(l)}
+\nconst names=[['张伟','总经理','会议室'],['李娜','财务经理','老板办公室'],['王强','销售经理','销售部'],['陈静','市场经理','市场部'],['赵阳','技术经理','技术部'],['周敏','HR经理','老板办公室'],['刘洋','客服','销售部'],['林浩','开发工程师','技术部'],['苏婷','设计师','市场部'],['何杰','销售专员','销售部'],['杨雪','文案','市场部'],['马超','采购','研发实验室']];
 const roomMap=Object.fromEntries(rooms.map(r=>[r.n,r])),npcs=[],labels=document.getElementById('labels');
-function humanoid(color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.75,5,10),mat(color));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),mat(0xf0c5a5));head.position.y=1.82;head.castShadow=true;g.add(head);for(const s of[-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,8),mat(0x293447));leg.position.set(s*.13,.42,0);leg.castShadow=true;g.add(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.42,4,8),mat(color));arm.position.set(s*.38,1.1,0);arm.rotation.z=s*.2;arm.castShadow=true;g.add(arm)}return g}
-function makeNpc(a,i){const r=roomMap[a[2]],g=humanoid([0xe7a997,0x8fbbe0,0xc8a4df,0xe4c47f][i%4]);g.position.set(r.x+(i%4-1.5)*2,0,r.z+(Math.floor(i/4)-1)*2);scene.add(g);const lab=document.createElement('div');lab.className='npcLabel';lab.innerHTML='<b>'+a[0]+'</b><span>'+a[1]+'</span>';labels.appendChild(lab);return{id:i,name:a[0],role:a[1],room:r,group:g,label:lab,state:'工作',task:'完成今天的工作',timer:Math.random()*4,target:new THREE.Vector3(),speed:.65+Math.random()*.38}}
+function humanoid(color,skin=0xf0c5a5,hair=0x2b211b,pants=0x26364a,accent=0xffffff){const g=new THREE.Group();
+const torso=new THREE.Mesh(new THREE.BoxGeometry(.58,.72,.34),mat(color,.48));torso.position.y=1.05;torso.castShadow=true;g.add(torso);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.14,12),mat(skin));neck.position.y=1.47;g.add(neck);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),mat(skin,.62));head.position.y=1.82;head.scale.set(.92,1.05,.9);head.castShadow=true;g.add(head);
+const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.35,20,12,0,Math.PI*2,0,Math.PI*.48),mat(hair,.9));hairCap.position.y=1.96;hairCap.scale.set(.98,.82,.96);hairCap.castShadow=true;g.add(hairCap);
+for(const s of[-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.52,5,10),mat(pants,.62));leg.position.set(s*.14,.43,0);leg.castShadow=true;g.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.11,.38),mat(0x15191f,.35));shoe.position.set(s*.14,.13,.09);shoe.castShadow=true;g.add(shoe);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.45,5,10),mat(color,.5));arm.position.set(s*.39,1.08,0);arm.rotation.z=s*.16;arm.castShadow=true;g.add(arm);}
+const collar=new THREE.Mesh(new THREE.BoxGeometry(.18,.08,.36),mat(accent,.5));collar.position.set(0,1.38,0);g.add(collar);return g}
+function makeNpc(a,i){const r=roomMap[a[2]];const looks=[
+[0x243b67,0xf0c5a5,0x241a16,0x172236,0xffffff],[0x8b3048,0xf1c6a7,0x4b3024,0x3c2632,0xf4d9b5],
+[0x2f6b5b,0xd9a27d,0x171717,0x24342e,0xffffff],[0x9a6a2c,0xf0c0a0,0x352217,0x273447,0xe9d7b5],
+[0x435c92,0xe4b18e,0x1e1b1a,0x1f2b3c,0xffffff],[0x7a3e58,0xf2c9b5,0x5a3927,0x33283a,0xf1d4df],
+[0x2d5c8a,0xdba789,0x292018,0x233044,0xffffff],[0x6b4f8a,0xe7b89b,0x38251d,0x2c2740,0xffffff],
+[0x276d72,0xf0c2a2,0x211b18,0x29383b,0xffffff],[0x8a4c2f,0xd9a07d,0x171313,0x352a28,0xf0d3b8],
+[0x5b6e3f,0xf1c6a7,0x4b3427,0x303b29,0xffffff],[0x3c4b59,0xe2ae8d,0x25201c,0x202b36,0xffffff]][i];
+const g=humanoid(...looks);g.position.set(r.x+(i%4-1.5)*2,0,r.z+(Math.floor(i/4)-1)*2);scene.add(g);const lab=document.createElement('div');lab.className='npcLabel';lab.innerHTML='<b>'+a[0]+'</b><span>'+a[1]+'</span>';labels.appendChild(lab);return{id:i,name:a[0],role:a[1],room:r,group:g,label:lab,state:'工作',task:'完成今天的工作',timer:Math.random()*4,target:new THREE.Vector3(),speed:.65+Math.random()*.38}}
 npcs.push(...names.map(makeNpc));
 
-const player=humanoid(0x294c7a);player.position.set(-20,0,-7);scene.add(player);
+const player=humanoid(0x173b72,0xf0c2a2,0x171717,0x202a3b,0xf5f5f5);player.position.set(-20,0,-7);scene.add(player);
 const nameTag=document.createElement('div');nameTag.className='npcLabel';nameTag.innerHTML='<b>👑 老板</b><span>CEO</span>';labels.appendChild(nameTag);
 
-let joystick={x:0,y:0},target=null,gameDay=1,cash=100000,level=1,camYaw=.65,camPitch=.46,camDist=10,dragging=false,lastX=0,lastY=0,viewMode=0;
+let joystick={x:0,y:0},target=null,gameDay=1,cash=100000,level=1,camYaw=.65,camPitch=.42,camDist=8.5,dragging=false,lastX=0,lastY=0,viewMode=0;
 const modes=['🎮 第三人称','👁️ 上帝视角','👤 老板视角'];
 function updateModeText(){document.getElementById('viewMode').textContent=modes[viewMode];document.getElementById('objective').innerHTML='<b>今日目标</b><span>'+ (viewMode===1?'从上帝视角观察整个公司':'巡视公司，了解员工工作')+'</span>'}
 function moveNpc(n,dt){n.timer-=dt;if(n.timer<=0||n.target.distanceTo(n.group.position)<.25){n.timer=3+Math.random()*5;const r=n.room;n.target.set(r.x+(Math.random()-.5)*(r.w-3),0,r.z+(Math.random()-.5)*(r.d-3));const q=Math.random();n.state=q<.58?'工作':q<.82?'走动':'交谈'}const v=n.target.clone().sub(n.group.position);v.y=0;if(v.length()>.08){v.normalize();n.group.position.addScaledVector(v,n.speed*dt);n.group.rotation.y=Math.atan2(v.x,v.z)}}
-function updateCamera(){const p=player.position;if(viewMode===0){camera.position.set(p.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,p.y+3.2+Math.sin(camPitch)*camDist,p.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);camera.lookAt(p.x,p.y+1,p.z);player.visible=true}
+function updateCamera(){const p=player.position;if(viewMode===0){player.visible=true;camera.position.set(p.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,p.y+2.8+Math.sin(camPitch)*camDist,p.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);camera.lookAt(p.x,p.y+1.05,p.z)}
 else if(viewMode===1){camera.position.set(p.x+1,25,p.z+7);camera.lookAt(p.x,0,p.z);player.visible=true}
 else{camera.position.set(p.x,p.y+1.62,p.z);const look=new THREE.Vector3(p.x+Math.sin(camYaw)*8,1.58,p.z+Math.cos(camYaw)*8);camera.lookAt(look);player.visible=false}}
 function projectLabel(obj,el,offset=2.65){if(!player.visible&&el===nameTag){el.style.display='none';return}const v=obj.position.clone();v.y+=offset;v.project(camera);if(v.z>1||Math.abs(v.x)>1.2||Math.abs(v.y)>1.2){el.style.display='none';return}el.style.display='block';el.style.left=((v.x*.5+.5)*innerWidth)+'px';el.style.top=((-v.y*.5+.5)*innerHeight)+'px'}
