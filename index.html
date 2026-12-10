@@ -3,26 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#86b8e8">
-<title>李佳成 · 富豪人生 3D</title>
+<title>李佳成 · 富豪人生</title>
 <link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ec5e8;touch-action:none}
+#game{position:fixed;inset:0;background:linear-gradient(#8ec9ee 0 52%,#6d985d 52% 100%);overflow:hidden}
+.person{position:absolute;left:50%;top:48%;width:90px;height:190px;transform:translate(-50%,-50%);z-index:5;filter:drop-shadow(0 12px 8px #2348)}
+.head{position:absolute;left:27px;top:0;width:36px;height:36px;border-radius:50%;background:#e8b18b;border:3px solid #6d402d}
+.hair{position:absolute;left:27px;top:-2px;width:36px;height:16px;border-radius:20px 20px 8px 8px;background:#171717}
+.body{position:absolute;left:17px;top:40px;width:56px;height:72px;border-radius:16px 16px 9px 9px;background:linear-gradient(90deg,#111827,#334155);border:2px solid #0b1220}
+.shirt{position:absolute;left:38px;top:45px;width:14px;height:62px;background:#f5f5f5}
+.arm{position:absolute;top:47px;width:16px;height:68px;border-radius:12px;background:#172033}
+.arm.l{left:3px;transform:rotate(8deg)}.arm.r{right:3px;transform:rotate(-8deg)}
+.leg{position:absolute;top:109px;width:21px;height:73px;border-radius:7px;background:#111827}
+.leg.l{left:21px}.leg.r{right:21px}
+.shoe{position:absolute;top:174px;width:31px;height:12px;border-radius:10px;background:#090d14}
+.shoe.l{left:14px}.shoe.r{right:14px}
+.name{position:absolute;top:198px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;background:#111827dd;padding:6px 12px;border-radius:14px;font-weight:700;font-size:15px}
+.title{position:absolute;top:24px;left:20px;color:white;font-size:22px;font-weight:800;text-shadow:0 2px 5px #234}
+.info{position:absolute;top:65px;left:20px;color:white;background:#111827aa;padding:9px 13px;border-radius:12px}
+.floor{position:absolute;left:50%;top:70%;width:420px;height:160px;transform:translateX(-50%) rotate(-4deg);background:#cdbb9a;border:6px solid #eee3cd;border-radius:12px;box-shadow:0 18px 30px #2346}
+.sun{position:absolute;right:35px;top:55px;width:65px;height:65px;border-radius:50%;background:#fff4a3;box-shadow:0 0 35px #fff}
+</style>
 </head>
 <body>
-<div id="boot">👑 李佳成 · 富豪人生<br><small>正在进入私人庄园…</small></div>
 <div id="game">
-  <div id="scene"></div>
-  <div class="hud"><div class="brand">👑 <b>李佳成 · 富豪人生</b><span>开放世界</span></div><div class="stats"><span>💰 <b id="cash">£128,600,000</b></span><span>🏠 <b id="assets">12</b></span><span>⭐ Lv.<b id="level">1</b></span></div></div>
-  <div class="location" id="location">🏡 私人庄园 · 主宅</div>
-  <div class="mode" id="viewMode">🎮 第三人称</div>
-  <div id="carHint" class="hint hidden">🚗 <b>跑车</b><span>靠近后点击“上车”</span><button onclick="enterCar()">上车</button></div>
-  <div class="controls"><div id="joystick"><div id="stick"></div></div><div class="rightButtons"><button class="round" onclick="interact()">✋</button><button class="round small" onclick="toggleCamera()">🎥</button></div></div>
-  <div class="tips">摇杆移动 · 拖动屏幕转向 · 🎥 第一/第三人称 · 靠近车辆可驾驶</div>
-  <div id="carHud" class="carHud hidden"><b>🏎️ 驾驶中</b><span>摇杆控制车辆</span><button onclick="exitCar()">下车</button></div>
+ <div class="sun"></div><div class="floor"></div>
+ <div class="title">👑 李佳成 · 富豪人生</div>
+ <div class="info">私人庄园 · 游戏角色</div>
+ <div class="person">
+  <div class="hair"></div><div class="head"></div>
+  <div class="arm l"></div><div class="arm r"></div><div class="body"><div class="shirt"></div></div>
+  <div class="leg l"></div><div class="leg r"></div><div class="shoe l"></div><div class="shoe r"></div>
+  <div class="name">李佳成</div>
+ </div>
 </div>
-<script>
-window.addEventListener("error",function(e){console.error(e)});
-window.addEventListener("unhandledrejection",function(e){console.error(e)});
-</script>
-<script src="app.js"></script>
 </body>
 </html>
