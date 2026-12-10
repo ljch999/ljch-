@@ -1,30 +1,28 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 企业员工｜AI WorkForce</title><link rel="stylesheet" href="styles.css"></head>
-<body><div class="bg"></div>
-<header class="nav"><div class="brand"><span class="logo">✦</span><span>AI WorkForce</span></div><nav><a href="#employees">员工</a><a href="#work">工作台</a><a href="#pricing">企业套餐</a></nav><button class="ghost" id="loginBtn" onclick="openLogin()">企业账户</button></header>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI CEO｜你的 AI 公司</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><div class="brand">👑 <b>AI CEO</b><span>你的 AI 公司</span></div><div class="clock" id="clock"></div><button class="boss" onclick="openCommand()">老板指令</button></header>
 <main>
-<section class="hero"><div class="eyebrow">AI EMPLOYEES</div><h1>给你的企业<br><span>直接雇一支 AI 团队</span></h1><p>不是聊天机器人，而是能接收任务、制定计划、执行工作并交付结果的 AI 企业员工。</p><div class="hero-actions"><button class="primary" onclick="scrollToEmployees()">选择 AI 员工 →</button><button class="secondary" onclick="scrollToWork()">进入工作台</button></div><div class="trust"><span>24/7 在线</span><span>多角色协作</span><span>任务可追踪</span><span>企业工作流</span></div></section>
-<section id="employees" class="section"><div class="section-head"><div><div class="eyebrow">AI TEAM</div><h2>选择你的 AI 员工</h2></div><p>一个员工对应一种企业工作能力</p></div><div class="employee-grid">
-<article class="employee active" onclick="selectEmployee('sales')"><div class="avatar">S</div><div><span class="pill">销售</span><h3>AI 销售员</h3><p>分析客户需求、生成报价、跟进客户、整理销售线索。</p></div><button>开始工作 →</button></article>
-<article class="employee" onclick="selectEmployee('support')"><div class="avatar">C</div><div><span class="pill">客服</span><h3>AI 客服员</h3><p>回答客户问题、整理工单、生成标准回复和服务总结。</p></div><button>开始工作 →</button></article>
-<article class="employee" onclick="selectEmployee('marketing')"><div class="avatar">M</div><div><span class="pill">营销</span><h3>AI 营销员</h3><p>制定营销计划、生成广告文案、内容日历和推广方案。</p></div><button>开始工作 →</button></article>
-<article class="employee" onclick="selectEmployee('analyst')"><div class="avatar">A</div><div><span class="pill">分析</span><h3>AI 分析师</h3><p>整理资料、分析业务数据、提炼结论并生成管理报告。</p></div><button>开始工作 →</button></article>
-<article class="employee" onclick="selectEmployee('hr')"><div class="avatar">H</div><div><span class="pill">人事</span><h3>AI 招聘员</h3><p>整理职位需求、筛选标准、面试问题和候选人摘要。</p></div><button>开始工作 →</button></article>
-<article class="employee" onclick="selectEmployee('developer')"><div class="avatar">D</div><div><span class="pill">开发</span><h3>AI 开发员</h3><p>拆解开发任务、设计方案、生成代码说明和测试计划。</p></div><button>开始工作 →</button></article>
-</div></section>
-<section id="work" class="section workspace"><div class="section-head"><div><div class="eyebrow">EMPLOYEE DESK</div><h2 id="deskTitle">AI 销售员工作台</h2></div><span class="live"><i></i> AI 员工在线</span></div>
-<div class="work-layout"><div class="panel employee-side"><div class="big-avatar" id="bigAvatar">S</div><h3 id="employeeName">AI 销售员</h3><p id="employeeDesc">分析客户需求、生成报价、跟进客户、整理销售线索。</p><div class="capabilities" id="capabilities"><span>客户分析</span><span>报价方案</span><span>跟进话术</span></div></div>
-<div class="panel task-panel"><label>OpenAI API Key</label><div class="api-row"><input id="apiKey" type="password" placeholder="sk-..." autocomplete="off"><button class="secondary" onclick="saveApiKey()">保存</button><button class="secondary" onclick="clearApiKey()">清除</button></div><div class="api-note">只保存在当前浏览器。不要把 API Key 发给别人。</div><label>给 AI 员工安排工作</label><textarea id="task" placeholder="例如：有一个英国餐厅客户想做官网，预算 £800，请分析需求并给出报价和跟进方案。"></textarea><div class="quick"><button onclick="fill('分析这个客户需求，给出报价、成交策略和下一步跟进话术')">客户报价</button><button onclick="fill('制定本周企业营销计划，包含目标、渠道、内容和执行顺序')">营销计划</button><button onclick="fill('整理这项业务的问题，给出原因、数据分析框架和解决方案')">业务分析</button></div><button class="primary full" onclick="runEmployee()">派给 AI 员工执行 →</button></div></div>
-<div class="panel result" id="result"><div class="empty"><div class="orb">✦</div><h3>等待派工</h3><p>选择员工并输入工作要求，AI 会生成执行计划和结果。</p></div></div>
+<section class="hero"><div><div class="eyebrow">AI COMPANY SIMULATOR</div><h1>你的公司，自己运转。</h1><p>你是老板。员工有自己的名字、工位、任务、性格和工作状态。他们会走动、交谈、开会、工作，并向你汇报。</p><div class="actions"><button class="primary" onclick="startCompany()">▶ 开始营业</button><button class="secondary" onclick="callMeeting()">📋 召开管理会议</button></div></div>
+<div class="stats"><div><small>公司现金</small><b id="cash">£100,000</b></div><div><small>今日营收</small><b id="revenue">£0</b></div><div><small>今日支出</small><b id="expense">£0</b></div><div><small>员工</small><b id="headcount">12</b></div></div></section>
+
+<section class="company-wrap">
+<div class="section-title"><div><div class="eyebrow">LIVE OFFICE</div><h2>公司办公室</h2></div><div class="status"><i></i><span id="companyStatus">营业中</span> · 第 <b id="day">1</b> 天</div></div>
+<div class="office" id="office"><div class="floor"></div><div class="room boss-room"><label>老板办公室</label><div class="desk">👑</div></div><div class="room meeting-room"><label>会议室</label><div class="table">▰</div></div><div class="room lounge"><label>休息区</label><div>☕ 🛋️</div></div><div class="dept sales-room"><label>销售部</label><div class="desks">▦ ▦ ▦</div></div><div class="dept tech-room"><label>技术部</label><div class="desks">▦ ▦ ▦</div></div><div class="dept market-room"><label>市场部</label><div class="desks">▦ ▦ ▦</div></div><div id="people"></div></div>
+<div class="legend"><span>🟢 工作</span><span>🔵 走动</span><span>🟡 交谈</span><span>🟣 开会</span></div></section>
+
+<section class="grid">
+<div class="panel"><div class="panel-head"><h2>👥 公司员工</h2><button class="secondary small" onclick="openHiring()">＋ 招聘</button></div><div id="employees" class="employee-list"></div></div>
+<div class="panel"><div class="panel-head"><h2>💬 公司现场</h2><button class="secondary small" onclick="clearLog()">清空</button></div><div id="feed" class="feed"></div></div>
 </section>
-<section class="section"><div class="section-head"><div><div class="eyebrow">CONTROL CENTER</div><h2>企业工作台</h2></div><button class="secondary" onclick="refreshDashboard()">刷新</button></div>
-<div class="dash-grid"><div class="metric"><small>执行任务</small><b id="mTasks">0</b></div><div class="metric"><small>已完成</small><b id="mDone">0</b></div><div class="metric"><small>AI 员工</small><b id="mEmployees">6</b></div><div class="metric"><small>本月节省工时</small><b id="mHours">0h</b></div></div>
-<div class="panel table-panel"><div class="panel-title"><h3>最近执行记录</h3><button class="secondary" onclick="clearTasks()">清空记录</button></div><div id="taskList" class="task-list"><div class="empty small">还没有执行记录。</div></div></div></section>
-<section id="pricing" class="section pricing"><div class="section-head"><div><div class="eyebrow">BUSINESS PLANS</div><h2>企业套餐</h2></div></div><div class="price-grid">
-<div class="price"><h3>Solo</h3><div class="amount">£19<span>/月</span></div><p>一个 AI 员工</p><ul><li>300 次任务</li><li>任务历史</li><li>基础工作流</li></ul><button class="secondary" onclick="choosePlan('Solo')">选择</button></div>
-<div class="price featured"><div class="tag">推荐</div><h3>Team</h3><div class="amount">£79<span>/月</span></div><p>最多 6 个 AI 员工</p><ul><li>2000 次任务</li><li>多员工协作</li><li>企业工作台</li><li>客户与项目管理</li></ul><button class="primary" onclick="choosePlan('Team')">开始使用</button></div>
-<div class="price"><h3>Business</h3><div class="amount">£199<span>/月</span></div><p>企业级 AI 团队</p><ul><li>更高任务额度</li><li>自定义员工</li><li>API / 自动化</li><li>团队权限</li></ul><button class="secondary" onclick="choosePlan('Business')">联系开通</button></div></div>
-<div class="payment-note">套餐目前只记录选择；真实收费需要接入 Stripe 或其他支付账户后才能启用。</div></section></main>
-<footer><span>© 2026 AI WorkForce</span><span>AI 员工，直接完成工作。</span></footer>
-<div class="modal" id="loginModal"><div class="modal-card"><button class="modal-x" onclick="closeLogin()">×</button><div class="eyebrow">BUSINESS ACCOUNT</div><h2>企业账户</h2><p>当前版本先使用浏览器账户模式，后续可升级为真实多用户企业账户。</p><input id="userName" placeholder="企业名称"><button class="primary full" onclick="login()">进入工作台</button></div></div>
-<div class="toast" id="toast"></div><script src="app.js"></script></body></html>
+
+<section class="grid lower">
+<div class="panel"><div class="panel-head"><h2>📊 公司经营</h2><button class="secondary small" onclick="advanceDay()">推进一天</button></div><div class="finance"><div><small>公司等级</small><b>Lv.<span id="level">1</span></b></div><div><small>客户</small><b id="customers">8</b></div><div><small>订单</small><b id="orders">3</b></div><div><small>估值</small><b id="valuation">£120K</b></div></div><div class="progress"><span>公司成长</span><i><em id="growth"></em></i></div></div>
+<div class="panel"><div class="panel-head"><h2>🧠 管理会议</h2><span class="badge" id="meetingBadge">待命</span></div><div id="meeting" class="meeting"><p>召开会议后，各部门经理会向你汇报。</p><button class="primary" onclick="callMeeting()">召开会议</button></div></div>
+</section>
+</main>
+
+<div class="modal" id="commandModal"><div class="modal-card"><button class="x" onclick="closeModal('commandModal')">×</button><div class="eyebrow">CEO COMMAND</div><h2>给公司下达目标</h2><p>例如：“下个月营收做到 £50,000，优先扩大销售。”</p><textarea id="command" placeholder="告诉员工你想让公司做什么…"></textarea><button class="primary full" onclick="issueCommand()">下达指令</button></div></div>
+<div class="modal" id="hireModal"><div class="modal-card"><button class="x" onclick="closeModal('hireModal')">×</button><div class="eyebrow">HR</div><h2>招聘员工</h2><input id="hireName" placeholder="员工姓名"><select id="hireRole"><option>销售专员</option><option>开发工程师</option><option>市场专员</option><option>客服专员</option><option>财务专员</option><option>设计师</option></select><button class="primary full" onclick="hire()">招聘</button></div></div>
+<div class="modal" id="chatModal"><div class="modal-card"><button class="x" onclick="closeModal('chatModal')">×</button><div id="chatTitle" class="eyebrow">员工</div><h2 id="chatName"></h2><div id="chatHistory" class="chat-history"></div><input id="chatInput" placeholder="和员工说点什么…" onkeydown="if(event.key==='Enter')sendChat()"><button class="primary full" onclick="sendChat()">发送</button></div></div>
+<div id="toast"></div><script src="app.js"></script></body></html>
