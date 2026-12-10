@@ -35,6 +35,9 @@
  <div class="section-head"><div><div class="eyebrow">AI TASK DESK</div><h2>发布一个任务</h2></div><span class="live"><i></i> AI 引擎在线</span></div>
  <div class="task-layout">
   <div class="panel form-panel">
+   <label>OpenAI API Key</label>
+   <div class="api-row"><input id="apiKey" type="password" placeholder="sk-..." autocomplete="off"><button class="secondary" onclick="saveApiKey()">保存</button><button class="secondary" onclick="clearApiKey()">清除</button></div>
+   <div class="api-note">API Key 仅保存在你当前浏览器，不会写入网站代码。</div>
    <label>你需要 AI 完成什么？</label>
    <textarea id="task" placeholder="例如：帮我做一个餐厅官网，包含菜单、预约和联系方式……"></textarea>
    <div class="chips"><button onclick="fill('做一个电商产品详情页，并生成销售文案')">电商页面</button><button onclick="fill('把这份中文资料整理成英文商务报告')">商务报告</button><button onclick="fill('为我的小店设计一套短视频推广方案')">营销方案</button></div>
