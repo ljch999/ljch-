@@ -1,5 +1,5 @@
-import * as THREE from 'https://unpkg.com/three@0.181.2/build/three.module.js';
-
+const THREE = window.THREE;
+try {
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8fb4d7);
 scene.fog=new THREE.Fog(0x8fb4d7,70,240);
@@ -90,3 +90,4 @@ let last=performance.now();function loop(t){const dt=Math.min(.04,(t-last)/1000)
 addEventListener('orientationchange',()=>setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)},120));
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 window.toggleCamera=toggleCamera;window.interact=interact;window.enterCar=enterCar;window.exitCar=exitCar;
+} catch(e) { const s=document.getElementById('startup'); if(s){s.textContent='3D 初始化失败：'+(e?.message||e);s.style.display='flex'} throw e; }
