@@ -4,11 +4,11 @@
 <body><div id="game"></div><div id="loading">正在加载3D世界…</div><div class="name">嘉豪贺思杰</div><div class="actions"><button class="btn" id="view">视角</button><button class="btn" id="interact">互动</button><button class="btn" id="reset">重置</button></div><div class="joy" id="joy"><div class="stick" id="stick"></div></div>
 <script type="module">
 const loadingEl=document.getElementById('loading');
-let booted=false,failed=false;const fail=()=>{if(failed)return;failed=true;loadingEl.style.display='none'};
+let booted=false,failed=false;const fail=()=>{if(failed)return;failed=true;loadingEl.innerHTML='<div style="padding:24px;text-align:center"><div style="font-size:20px;font-weight:900;margin-bottom:8px">《嘉豪贺思杰》</div><div style="opacity:.8">3D正在重新启动，请刷新页面</div></div>';loadingEl.style.display='grid'};
 
 try{
 const mobile=innerWidth<=700;
-const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js');
+let THREE;try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js')}catch(e){THREE=await import('https://unpkg.com/three@0.181.0/build/three.module.js')}
 const gameEl=document.getElementById('game'),joyEl=document.getElementById('joy'),stickEl=document.getElementById('stick'),viewBtn=document.getElementById('view'),interactBtn=document.getElementById('interact'),resetBtn=document.getElementById('reset');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d4);scene.fog=new THREE.Fog(0x91b7d4,45,120);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,400);
