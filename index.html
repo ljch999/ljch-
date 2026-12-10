@@ -14,7 +14,7 @@
 <style>.drawer{position:absolute;top:70px;right:12px;width:290px;max-width:calc(100vw - 24px);transform:translateX(315px);transition:.28s cubic-bezier(.2,.8,.2,1);pointer-events:auto}.drawer.open{transform:translateX(0)}.tabs{display:flex;gap:6px;margin-bottom:9px}.tab{flex:1;border:1px solid #ffffff16;background:#ffffff08;color:#b8c5d8;padding:8px;border-radius:10px;font-weight:800}.tab.on{background:linear-gradient(135deg,#1c6fd1,#7048d9);color:#fff}.card{background:linear-gradient(145deg,#0b111bd9,#111a28d9);border:1px solid #ffffff18;border-radius:16px;padding:13px;box-shadow:0 18px 50px #0008}.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff0d}.row:last-child{border-bottom:0}.muted{font-size:11px;color:#91a0b5}.value{font-weight:900}.mini{border:1px solid #ffffff1d;background:#ffffff0b;color:#fff;padding:7px 9px;border-radius:9px;font-size:11px;font-weight:800}.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:#0a111ce8;border:1px solid #ffffff20;padding:10px 14px;border-radius:12px;font-size:12px;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.menu{position:absolute;right:12px;top:12px;pointer-events:auto}.menu .btn{padding:9px 11px}@media(max-width:700px){.drawer{top:62px}.top .brand{max-width:190px;font-size:12px}}</style></head>
 <body><div id="game"></div><div class="ui">
 <div class="top"><div class="panel brand">💎 my · 贺思杰的富豪人生</div><div class="panel stats"><span>现金 <b>£120M</b></span><span>资产 <b>£860M</b></span><span>公司 <b>12</b></span></div></div><div class="menu"><button class="btn" id="menu">☰ 配置</button></div><div class="drawer" id="drawer"><div class="card"><div class="tabs"><button class="tab on" data-tab="person">人物</button><button class="tab" data-tab="car">座驾</button><button class="tab" data-tab="home">豪宅</button></div><div id="config"><div class="row"><div>视角<div class="muted">第一/第三人称</div></div><button class="mini" id="cfgView">第三人称</button></div><div class="row"><div>人物状态<div class="muted">自由移动</div></div><span class="value">在线</span></div></div></div></div><div class="toast" id="toast"></div>
-<div class="hint" id="hint"></div><div class="help">WASD / 方向键：移动　屏幕已锁定，不会误触放大或拖动<br>靠近车辆按「上车」驾驶　靠近豪宅按「进屋」<br>手机：左下虚拟摇杆</div>
+
 <div class="touch" id="touch"><div class="stick" id="stick"></div></div>
 <div class="controls"><button class="btn" id="enter">进屋</button><button class="btn" id="drive">上车</button><button class="btn" id="view">第三人称</button><button class="btn" id="reset">重置</button></div>
 </div>
@@ -46,7 +46,7 @@ box(-14,4.5,houseZ,14,9,22,0xe8e2d5,.7);box(14,4.5,houseZ,14,9,22,0xe8e2d5,.7);
 box(0,4.5,houseZ-10,14,9,2,0xe8e2d5,.7);box(0,4.5,houseZ+10,42,9,2,0xe8e2d5,.7);
 box(0,9.3,houseZ,44,1,24,0x242b35,.35,.5);box(0,0.15,houseZ,42,.3,22,0xb6aa98,.8);
 box(-8,4.5,houseZ+10,1,9,2,0xe8e2d5);box(8,4.5,houseZ+10,1,9,2,0xe8e2d5);
-const door=box(0,2.2,houseZ+10.9,4.8,4.4,.45,0x3b281e,.4,.05);let sign=label('贺思杰豪宅',7);sign.position.set(0,11,houseZ+10.5);scene.add(sign);
+const door=box(0,2.2,houseZ+10.9,4.8,4.4,.45,0x3b281e,.4,.05);
 
 // windows
 for(const x of [-18,-12,12,18]){box(x,5,houseZ+11.05,4,2.5,.25,0x1e5a78,.18,.35);box(x,5,houseZ-11.05,4,2.5,.25,0x1e5a78,.18,.35)}
@@ -67,7 +67,7 @@ function makeCar(x,z,color,name){
  const body=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.05,2.15),M(color,.28,.75));body.castShadow=true;g.add(body);
  const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,.85,1.8),M(0x111722,.16,.35));cab.position.y=.78;cab.castShadow=true;g.add(cab);
  for(const wx of [-1.8,1.8])for(const wz of [-1.08,1.08]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.38,24),M(0x080a0d,.35,.25));w.rotation.z=Math.PI/2;w.position.set(wx,-.58,wz);g.add(w)}
- const l=label(name,2.2);l.position.y=2.35;g.add(l);scene.add(g);cars.push(g);return g
+ scene.add(g);cars.push(g);return g
 }
 makeCar(-10,-2,0x17283e,'超跑');makeCar(10,-2,0x8b1118,'红色跑车');makeCar(0,6,0xc5c8cc,'豪华轿车');
 
@@ -80,7 +80,7 @@ const player=new THREE.Group();player.position.set(0,0,28);scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.05,8,16),M(0x1b2638));body.position.y=1.25;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),M(0xd9a27f));head.position.y=2.25;player.add(head);
 const jacket=new THREE.Mesh(new THREE.BoxGeometry(.85,1.1,.55),M(0x111b27,.55,.15));jacket.position.y=1.25;player.add(jacket);
-const pname=label('贺思杰',1.9);pname.position.y=3.05;player.add(pname);
+
 
 let keys={},third=true,yaw=0,drag=false,lastX=0,driving=null,inside=false;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});
@@ -93,7 +93,7 @@ renderer.domElement.addEventListener('gesturechange',e=>e.preventDefault(),{pass
 renderer.domElement.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
 view.onclick=()=>{third=!third;view.textContent=third?'第三人称':'第一人称';const b=document.getElementById('cfgView');if(b)b.textContent=view.textContent;toastMsg('视角已切换')};
 menu.onclick=()=>drawer.classList.toggle('open');cfgView.onclick=()=>view.click();function toastMsg(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1400)};document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');const k=t.dataset.tab;if(k==='person')config.innerHTML='<div class="row"><div>视角<div class="muted">第一/第三人称</div></div><button class="mini" id="cfgView">第三人称</button></div><div class="row"><div>人物状态<div class="muted">自由探索中</div></div><span class="value">在线</span></div>';if(k==='car')config.innerHTML='<div class="row"><div>当前座驾<div class="muted">靠近车辆即可驾驶</div></div><span class="value">'+(driving?driving.userData.name:'未上车')+'</span></div><div class="row"><div>驾驶模式<div class="muted">WASD / 手机摇杆</div></div><span class="value">自由驾驶</span></div>';if(k==='home')config.innerHTML='<div class="row"><div>豪宅状态<div class="muted">客厅 · 泳池 · 家具</div></div><span class="value">已解锁</span></div><div class="row"><div>入口<div class="muted">靠近大门进入</div></div><button class="mini" onclick="interact()">进入</button></div>';const b=document.getElementById('cfgView');if(b)b.onclick=()=>view.click()});
-reset.onclick=()=>{driving=null;inside=false;player.visible=true;player.position.set(0,0,28);hint.classList.remove('show')};
+reset.onclick=()=>{driving=null;inside=false;player.visible=true;player.position.set(0,0,28);};
 enter.onclick=()=>{if(nearDoor())interact()};
 drive.onclick=()=>{if(driving)exitCar();else enterCar()};
 
@@ -123,12 +123,9 @@ function animate(){
    let v=new THREE.Vector3(x,0,z);v.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,dt*8);player.rotation.y=Math.atan2(v.x,v.z);
  }
  if(!driving){player.position.x=THREE.MathUtils.clamp(player.position.x,-48,48);player.position.z=THREE.MathUtils.clamp(player.position.z,-68,60)}
- const subject=driving?driving.position:player.position;let msg='';
- if(driving)msg='🚗 '+driving.userData.name+' 驾驶中 · WASD 控制 · 点击「下车」';
- else if(nearDoor())msg=inside?'🏠 豪宅内部 · 点击「进屋」返回庭院':'🏠 豪宅入口 · 点击「进屋」';
- else if(nearCar())msg='🚗 '+nearCar().userData.name+' · 点击「上车」或按 E';
- else msg='WASD 移动 · 滑动屏幕转向 · 禁止缩放';
- hint.textContent=msg;hint.classList.add('show');
+ const subject=driving?driving.position:player.position;
+ 
+ 
  const target=subject.clone();target.y+=driving?1.1:1.35;
  if(third){const dist=driving?10:8.5;const off=new THREE.Vector3(0,driving?4.5:4.1,dist).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(off),.12);camera.lookAt(target)}
  else{camera.position.lerp(target.clone().add(new THREE.Vector3(0,.55,0)),.2);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=-.08}
