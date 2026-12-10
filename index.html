@@ -1,28 +1,17 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI CEO｜你的 AI 公司</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111827"><title>CEO：公司人生</title><link rel="stylesheet" href="styles.css"></head>
 <body>
-<header class="top"><div class="brand">👑 <b>AI CEO</b><span>你的 AI 公司</span></div><div class="clock" id="clock"></div><button class="boss" onclick="openCommand()">老板指令</button></header>
-<main>
-<section class="hero"><div><div class="eyebrow">AI COMPANY SIMULATOR</div><h1>你的公司，自己运转。</h1><p>你是老板。员工有自己的名字、工位、任务、性格和工作状态。他们会走动、交谈、开会、工作，并向你汇报。</p><div class="actions"><button class="primary" onclick="startCompany()">▶ 开始营业</button><button class="secondary" onclick="callMeeting()">📋 召开管理会议</button></div></div>
-<div class="stats"><div><small>公司现金</small><b id="cash">£100,000</b></div><div><small>今日营收</small><b id="revenue">£0</b></div><div><small>今日支出</small><b id="expense">£0</b></div><div><small>员工</small><b id="headcount">12</b></div></div></section>
-
-<section class="company-wrap">
-<div class="section-title"><div><div class="eyebrow">LIVE OFFICE</div><h2>公司办公室</h2></div><div class="status"><i></i><span id="companyStatus">营业中</span> · 第 <b id="day">1</b> 天</div></div>
-<div class="office" id="office"><div class="floor"></div><div class="room boss-room"><label>老板办公室</label><div class="desk">👑</div></div><div class="room meeting-room"><label>会议室</label><div class="table">▰</div></div><div class="room lounge"><label>休息区</label><div>☕ 🛋️</div></div><div class="dept sales-room"><label>销售部</label><div class="desks">▦ ▦ ▦</div></div><div class="dept tech-room"><label>技术部</label><div class="desks">▦ ▦ ▦</div></div><div class="dept market-room"><label>市场部</label><div class="desks">▦ ▦ ▦</div></div><div id="people"></div></div>
-<div class="legend"><span>🟢 工作</span><span>🔵 走动</span><span>🟡 交谈</span><span>🟣 开会</span></div></section>
-
-<section class="grid">
-<div class="panel"><div class="panel-head"><h2>👥 公司员工</h2><button class="secondary small" onclick="openHiring()">＋ 招聘</button></div><div id="employees" class="employee-list"></div></div>
-<div class="panel"><div class="panel-head"><h2>💬 公司现场</h2><button class="secondary small" onclick="clearLog()">清空</button></div><div id="feed" class="feed"></div></div>
-</section>
-
-<section class="grid lower">
-<div class="panel"><div class="panel-head"><h2>📊 公司经营</h2><button class="secondary small" onclick="advanceDay()">推进一天</button></div><div class="finance"><div><small>公司等级</small><b>Lv.<span id="level">1</span></b></div><div><small>客户</small><b id="customers">8</b></div><div><small>订单</small><b id="orders">3</b></div><div><small>估值</small><b id="valuation">£120K</b></div></div><div class="progress"><span>公司成长</span><i><em id="growth"></em></i></div></div>
-<div class="panel"><div class="panel-head"><h2>🧠 管理会议</h2><span class="badge" id="meetingBadge">待命</span></div><div id="meeting" class="meeting"><p>召开会议后，各部门经理会向你汇报。</p><button class="primary" onclick="callMeeting()">召开会议</button></div></div>
-</section>
-</main>
-
-<div class="modal" id="commandModal"><div class="modal-card"><button class="x" onclick="closeModal('commandModal')">×</button><div class="eyebrow">CEO COMMAND</div><h2>给公司下达目标</h2><p>例如：“下个月营收做到 £50,000，优先扩大销售。”</p><textarea id="command" placeholder="告诉员工你想让公司做什么…"></textarea><button class="primary full" onclick="issueCommand()">下达指令</button></div></div>
-<div class="modal" id="hireModal"><div class="modal-card"><button class="x" onclick="closeModal('hireModal')">×</button><div class="eyebrow">HR</div><h2>招聘员工</h2><input id="hireName" placeholder="员工姓名"><select id="hireRole"><option>销售专员</option><option>开发工程师</option><option>市场专员</option><option>客服专员</option><option>财务专员</option><option>设计师</option></select><button class="primary full" onclick="hire()">招聘</button></div></div>
-<div class="modal" id="chatModal"><div class="modal-card"><button class="x" onclick="closeModal('chatModal')">×</button><div id="chatTitle" class="eyebrow">员工</div><h2 id="chatName"></h2><div id="chatHistory" class="chat-history"></div><input id="chatInput" placeholder="和员工说点什么…" onkeydown="if(event.key==='Enter')sendChat()"><button class="primary full" onclick="sendChat()">发送</button></div></div>
-<div id="toast"></div><script src="app.js"></script></body></html>
+<div id="game">
+  <canvas id="world"></canvas>
+  <div class="hud">
+    <div class="brand">👑 <b>CEO：公司人生</b><span>DAY <strong id="day">1</strong></span></div>
+    <div class="stats"><span>💷 <b id="cash">100,000</b></span><span>👥 <b id="staff">12</b></span><span>⭐ Lv.<b id="level">1</b></span></div>
+  </div>
+  <div class="objective"><b>今日目标</b><span id="objective">让公司开始运转</span></div>
+  <div id="speech" class="speech hidden"></div>
+  <div id="interact" class="interact hidden"><b id="interactName"></b><button onclick="talkToTarget()">💬 交谈</button><button onclick="assignTarget()">📋 下任务</button></div>
+  <div id="eventBox" class="event hidden"><div id="eventText"></div><div id="eventBtns"></div></div>
+  <div class="controls"><div id="joystick"><div id="stick"></div></div><button class="action" onclick="interact()">✋</button></div>
+  <div class="tips">拖动左下摇杆移动老板 · 靠近员工后点击 ✋</div>
+  <div id="dialog" class="dialog hidden"><div class="dialog-card"><button class="close" onclick="closeDialog()">×</button><div id="dialogRole"></div><h2 id="dialogName"></h2><div id="dialogText"></div><div id="dialogChoices"></div></div></div>
+</div><script src="app.js"></script></body></html>
