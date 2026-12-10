@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.js';
+import * as THREE from 'https://unpkg.com/three@0.181.2/build/three.module.js';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8fb4d7);
