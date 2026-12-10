@@ -75,6 +75,55 @@ makeCar(-10,-2,0x17283e,'超跑');makeCar(10,-2,0x8b1118,'红色跑车');makeCar
 box(-16,.2,12,11,.4,8,0x5c6064);box(16,.2,12,11,.4,8,0x5c6064);
 for(let x of [-18,-14,14,18])for(let z of [9,15])cyl(x,.6,z,.35,1.2,0xdbc18b);
 
+// ===== 富豪庄园环境与NPC系统 =====
+const npcs=[];
+function makeNPC(x,z,bodyColor,skinColor){
+  const g=new THREE.Group(); g.position.set(x,0,z);
+  const b=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.75,6,12),M(bodyColor,.7,.05)); b.position.y=1.05; b.castShadow=true; g.add(b);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),M(skinColor,.8,0)); h.position.y=1.82; h.castShadow=true; g.add(h);
+  const leg1=box(0,.42,0,.18,.75,.18,0x202733,.7), leg2=leg1.clone(); leg1.position.set(-.13,.42,0);leg2.position.set(.13,.42,0);g.add(leg1,leg2);
+  g.userData={home:new THREE.Vector3(x,0,z),phase:Math.random()*10,speed:.45+Math.random()*.45};
+  scene.add(g);npcs.push(g);
+}
+[[ -24,2,0x233d6b,0xd29b7a],[24,4,0x6b2530,0xc98f72],[-30,-10,0x284d35,0xd9a27f],[30,-18,0x8a6b25,0xc88f68],[-24,22,0x47346e,0xe0ae8a],[24,26,0x6b452d,0xd29a7f]].forEach(v=>makeNPC(...v));
+
+function lamp(x,z){
+  cyl(x,2.2,z,.09,4,0x20252b);
+  const l=cyl(x,4.15,z,.28,.22,0xe9d6a2); l.material.emissive=new THREE.Color(0x80652f); l.material.emissiveIntensity=1.8;
+}
+[-7,7].forEach(x=>[-8,8,24,40].forEach(z=>lamp(x,z)));
+
+function bench(x,z,rot=0){
+  const g=new THREE.Group();g.position.set(x,.55,z);g.rotation.y=rot;
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(3,.22,.7),M(0x765238));seat.castShadow=true;g.add(seat);
+  for(const dx of [-1.05,1.05]){const p=new THREE.Mesh(new THREE.BoxGeometry(.18,.7,.18),M(0x3c2a1d));p.position.set(dx,-.42,0);g.add(p)}
+  scene.add(g);
+}
+bench(-18,8,.3);bench(18,18,-.3);bench(-30,30,.8);
+
+function fountain(x,z){
+  cyl(x,.25,z,3,.35,0xb9b0a4);
+  cyl(x,.55,z,1.7,.3,0x6f8f9d);
+  cyl(x,.9,z,.55,.55,0xd2c6b5);
+}
+fountain(0,24);
+
+function path(x,z,w,d){
+  const p=box(x,.055,z,w,.05,d,0xb2a48e,.95);p.receiveShadow=true;
+}
+path(0,18,5,22);path(-16,12,3,20);path(16,18,3,28);
+
+// NPCs stroll around the estate without covering the player UI
+function updateNPCs(t){
+  for(const n of npcs){
+    const h=n.userData.home, p=n.position;
+    const tx=h.x+Math.sin(t*n.userData.speed+n.userData.phase)*5;
+    const tz=h.z+Math.cos(t*n.userData.speed*.8+n.userData.phase)*5;
+    const dx=tx-p.x,dz=tz-p.z,dist=Math.hypot(dx,dz);
+    if(dist>.4){p.x+=dx/dist*.018;p.z+=dz/dist*.018;n.rotation.y=Math.atan2(dx,dz)}
+  }
+}
+
 // player
 const player=new THREE.Group();player.position.set(0,0,28);scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.05,8,16),M(0x1b2638));body.position.y=1.25;player.add(body);
@@ -109,7 +158,7 @@ addEventListener('pointerup',()=>{touching=false;joy={x:0,z:0};stick.style.trans
 
 const clock=new THREE.Clock();
 function animate(){
- requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04); updateNPCs(performance.now()/1000);
  let x=(keys.d?1:0)-(keys.a?1:0)+joy.x,z=(keys.s?1:0)-(keys.w?1:0)+joy.z;
  if(driving){
    const steer=(keys.a?-1:0)+(keys.d?1:0)+joy.x;
