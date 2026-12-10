@@ -66,6 +66,10 @@ function humanoid(x,z,c,skin=0xd39a78,hair=0x2a211c){
   return g;
 }
 const player=humanoid(0,28,0x16253a,0xd9a17d,0x171313);scene.add(player);
+// 轻量美女NPC：基础几何体，不加载外部模型。
+const beautyNpc=humanoid(7,18,0xe9a7bd,0xf0b89a,0x3a1d18);beautyNpc.scale.set(.96,1.02,.96);scene.add(beautyNpc);
+const beautyHairBack=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.65,6,10),mat(0x3a1d18));beautyHairBack.position.set(0,1.63,-.16);beautyNpc.add(beautyHairBack);
+for(const sx of [-.13,.13]){const shoe=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0x15151a,.3,.2));shoe.scale.set(1,.55,1.35);shoe.position.set(sx,.12,.08);beautyNpc.add(shoe)}
 
 // 分帧加入场景：每一步都让浏览器先有机会渲染，降低黑屏/卡死概率。
 const buildQueue=[addRoad,addMansion,addTrees,addCars];
