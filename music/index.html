@@ -94,7 +94,8 @@ const S={list:[],i:-1,lrc:[],li:-1};
 const API={
   search:k=>'https://api.i-meto.com/meting/api?server=netease&type=search&id='+encodeURIComponent(k),
   plist:id=>'https://api.injahow.cn/meting/?server=netease&type=playlist&id='+id,
-  url:id=>'https://api.injahow.cn/meting/?server=netease&type=url&id='+id,
+  url:id=>'https://api.qijieya.cn/meting/?server=netease&type=url&id='+id,
+  url2:id=>'https://api.injahow.cn/meting/?server=netease&type=url&id='+id,
   lrc:id=>'https://api.injahow.cn/meting/?server=netease&type=lrc&id='+id,
   pic:id=>'https://api.injahow.cn/meting/?server=netease&type=pic&id='+id
 };
@@ -147,6 +148,7 @@ function play(i){
   if(i<0||i>=S.list.length) return;
   S.i=i; const t=S.list[i];
   const cover=t.pic||API.pic(t.id);
+  S.fb=0;
   au.src=API.url(t.id);
   au.play().catch(()=>{});
   $('bn').textContent=t.name; $('ba').textContent=t.artist||'';
@@ -174,7 +176,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   t.classList.add('on'); loadList(t.dataset.p);
 });
 au.onended=()=>{ if(S.i<S.list.length-1) play(S.i+1); };
-au.onerror=()=>{ if(S.i<S.list.length-1) play(S.i+1); };
+au.onerror=()=>{ if(!S.fb&&S.i>=0){ S.fb=1; au.src=API.url2(S.list[S.i].id); au.play().catch(()=>{}); return; } if(S.i<S.list.length-1) play(S.i+1); };
 au.onplay=()=>{ $('play').textContent='⏸'; $('bplay').textContent='⏸'; };
 au.onpause=()=>{ $('play').textContent='▶'; $('bplay').textContent='▶'; };
 au.ontimeupdate=()=>{
