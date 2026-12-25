@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          curl -sLO https://github.com/theos/sdks/releases/download/master/iPhoneOS16.5.sdk.tar.xz
+          tar -xf iPhoneOS16.5.sdk.tar.xz -C $HOME/theos/sdks
+      - name: Build
+        run: |
+          export THEOS=$HOME/theos
+          make package
+          mkdir -p out && cp .theos/obj/debug/doubao_unlock.dylib out/ 2>/dev/null || find . -name "*.dylib" -exec cp {} out/ \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doubao_unlock
+          path: out/*.dylib
