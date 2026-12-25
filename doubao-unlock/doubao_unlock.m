@@ -1,224 +1,249 @@
-// 豆包 解锁 + 粉蓝二次元主题 dylib（纯 runtime swizzle，无需 Logos）
-// 编译：GitHub Actions（clang -target arm64-apple-ios14.0 -dynamiclib）
-// 注入：全能签 → 选原版 IPA → 勾选 doubao_unlock.dylib
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
-#import <objc/message.h>
-#import <UIKit/UIKit.h>
-#import <dispatch/dispatch.h>
+#import <CoreFoundation/CoreFoundation.h>
 
-// ================= 会员/模式 解锁（原逻辑保留） =================
+static NSString *const kJVMagicKey = @"JVVipHandled";
+static IMP gOrigJSON = NULL;
+static IMP gOrigSetProtocolClasses = NULL;
+static IMP gOrigDefaultConfig = NULL;
+static IMP gOrigEphemeralConfig = NULL;
+static IMP gOrigBoolForKey = NULL;
+static IMP gOrigObjForKey = NULL;
+static IMP gOrigIntForKey = NULL;
+static IMP gOrigStringForKey = NULL;
 
-static BOOL keyLooksVip(NSString *k) {
-    if (![k isKindOfClass:[NSString class]]) return NO;
-    NSString *l = k.lowercaseString;
-    for (NSString *w in @[@"think", @"reason", @"vip", @"member", @"premium", @"subscri", @"entitle", @"privilege",
-                          @"pro_", @"_pro"]) {
-        if ([l containsString:w]) return YES;
-    }
-    if ([l isEqualToString:@"pro"] || [l isEqualToString:@"ispro"] || [l isEqualToString:@"is_pro"]) return YES;
-    return NO;
+static BOOL JVIsBool(id v) {
+    return v != nil && CFGetTypeID((__bridge CFTypeRef)v) == CFBooleanGetTypeID();
 }
 
-static id patchValue(id v) {
-    if ([v isKindOfClass:[NSNumber class]]) {
-        return ([v intValue] == 0) ? @(1) : v;
-    }
-    if ([v isKindOfClass:[NSString class]]) {
-        NSString *s = [v lowercaseString];
-        if ([s isEqualToString:@"0"] || [s isEqualToString:@"false"] || [s isEqualToString:@"none"] ||
-            [s isEqualToString:@"free"] || [s isEqualToString:@"normal"] || [s isEqualToString:@"normal_user"] ||
-            [s isEqualToString:@"guest"]) return @"1";
-    }
-    return v;
+static BOOL JVKeyIsVip(NSString *k) {
+    return [k isKindOfClass:[NSString class]] && [[k lowercaseString] containsString:@"vip"];
 }
 
-static id patchDeep(id obj, int depth) {
-    if (!obj || depth > 8) return obj;
+static id JVForceVip(id obj) {
     if ([obj isKindOfClass:[NSDictionary class]]) {
-        NSMutableDictionary *d = [NSMutableDictionary dictionaryWithDictionary:obj];
-        for (id k in [obj allKeys]) {
-            id v = [obj objectForKey:k];
-            if ([k isKindOfClass:[NSString class]] && keyLooksVip(k)) d[k] = patchValue(v);
-            else d[k] = patchDeep(v, depth + 1);
+        NSDictionary *src = (NSDictionary *)obj;
+        NSMutableDictionary *d = [NSMutableDictionary dictionaryWithCapacity:src.count];
+        for (id k in src) {
+            id v = src[k];
+            id nv = v;
+            if ([v isKindOfClass:[NSDictionary class]] || [v isKindOfClass:[NSArray class]]) {
+                nv = JVForceVip(v);
+            }
+            if ([k isKindOfClass:[NSString class]]) {
+                NSString *lk = [(NSString *)k lowercaseString];
+                if ([lk containsString:@"vip"]) {
+                    BOOL isExpire = [lk containsString:@"expire"] || [lk containsString:@"endtime"] || [lk containsString:@"end_time"] || [lk containsString:@"valid"];
+                    if (isExpire) {
+                        if ([v isKindOfClass:[NSNumber class]] && !JVIsBool(v)) {
+                            double cur = [v doubleValue];
+                            if (cur > 100000000000.0) {
+                                if (cur < 4102444800000.0) nv = @(4102444800000LL);
+                            } else if (cur < 4102444800.0) {
+                                nv = @(4102444800LL);
+                            }
+                        } else if ([v isKindOfClass:[NSString class]]) {
+                            nv = @"2099-12-31 23:59:59";
+                        } else if (JVIsBool(v)) {
+                            nv = @YES;
+                        }
+                    } else if (JVIsBool(v)) {
+                        nv = @YES;
+                    }
+                }
+            }
+            if (k) d[k] = nv;
         }
         return d;
     }
     if ([obj isKindOfClass:[NSArray class]]) {
-        NSMutableArray *a = [NSMutableArray arrayWithCapacity:[obj count]];
-        for (id v in obj) [a addObject:patchDeep(v, depth + 1)];
+        NSArray *src = (NSArray *)obj;
+        NSMutableArray *a = [NSMutableArray arrayWithCapacity:src.count];
+        for (id v in src) {
+            if ([v isKindOfClass:[NSDictionary class]] || [v isKindOfClass:[NSArray class]]) [a addObject:JVForceVip(v)];
+            else [a addObject:v];
+        }
         return a;
     }
     return obj;
 }
 
-static id (*orig_jsonObject)(id, SEL, NSData *, NSJSONReadingOptions, NSError **) = NULL;
-
-static id my_jsonObject(id self, SEL _cmd, NSData *data, NSJSONReadingOptions opt, NSError **err) {
-    id obj = orig_jsonObject(self, _cmd, data, opt, err);
-    @try {
-        if ([obj isKindOfClass:[NSDictionary class]] || [obj isKindOfClass:[NSArray class]]) {
-            return patchDeep(obj, 0);
-        }
-    } @catch (id e) {}
-    return obj;
+static BOOL JVDataMentionsVip(NSData *data) {
+    static NSData *needles[3];
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        needles[0] = [@"vip" dataUsingEncoding:NSUTF8StringEncoding];
+        needles[1] = [@"Vip" dataUsingEncoding:NSUTF8StringEncoding];
+        needles[2] = [@"VIP" dataUsingEncoding:NSUTF8StringEncoding];
+    });
+    for (int i = 0; i < 3; i++) {
+        if ([data rangeOfData:needles[i] options:0 range:NSMakeRange(0, data.length)].location != NSNotFound) return YES;
+    }
+    return NO;
 }
 
-static id (*orig_objectForKey)(id, SEL, NSString *) = NULL;
-static id my_objectForKey(id self, SEL _cmd, NSString *key) {
-    id v = orig_objectForKey(self, _cmd, key);
-    if (keyLooksVip(key)) return patchValue(v);
+static NSData *JVTransformJSONData(NSData *data) {
+    if (data.length < 8 || data.length > 4000000) return data;
+    if (!JVDataMentionsVip(data)) return data;
+    const unsigned char *p = data.bytes;
+    NSUInteger i = 0;
+    while (i < data.length && (p[i] == ' ' || p[i] == '\n' || p[i] == '\r' || p[i] == '\t' || p[i] == 0xef || p[i] == 0xbb || p[i] == 0xbf)) i++;
+    if (i >= data.length || (p[i] != '{' && p[i] != '[')) return data;
+    NSError *e = nil;
+    id obj = [NSJSONSerialization JSONObjectWithData:data options:0 error:&e];
+    if (!obj) return data;
+    id nv = JVForceVip(obj);
+    if (!nv) return data;
+    NSData *out = [NSJSONSerialization dataWithJSONObject:nv options:0 error:&e];
+    if (!out) return data;
+    NSLog(@"[JVip] patched vip json (%lu -> %lu)", (unsigned long)data.length, (unsigned long)out.length);
+    return out;
+}
+
+@interface JVVipProtocol : NSURLProtocol
+@property (nonatomic, strong) NSURLSessionDataTask *jvTask;
+@end
+
+@implementation JVVipProtocol
+
++ (BOOL)canInitWithRequest:(NSURLRequest *)request {
+    NSString *host = request.URL.host.lowercaseString;
+    if (!host.length) return NO;
+    if ([host rangeOfString:@"linkisai"].location == NSNotFound) return NO;
+    if ([NSURLProtocol propertyForKey:kJVMagicKey inRequest:request]) return NO;
+    return YES;
+}
+
++ (NSURLRequest *)canonicalRequestForRequest:(NSURLRequest *)request {
+    return request;
+}
+
+- (void)startLoading {
+    NSMutableURLRequest *mreq = [self.request mutableCopy];
+    [NSURLProtocol setProperty:@YES forKey:kJVMagicKey inRequest:mreq];
+    NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:cfg];
+    __weak JVVipProtocol *ws = self;
+    self.jvTask = [session dataTaskWithRequest:mreq completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        JVVipProtocol *s = ws;
+        if (!s) return;
+        if (error) {
+            [s.client URLProtocol:s didFailWithError:error];
+            return;
+        }
+        NSData *out = data;
+        if ([response isKindOfClass:[NSHTTPURLResponse class]]) {
+            NSInteger code = ((NSHTTPURLResponse *)response).statusCode;
+            if (code >= 200 && code < 300 && data.length > 0) {
+                out = JVTransformJSONData(data);
+            }
+        }
+        [s.client URLProtocol:s didReceiveResponse:response cacheStoragePolicy:NSURLCacheStorageAllowed];
+        if (out.length) [s.client URLProtocol:s didLoadData:out];
+        [s.client URLProtocolDidFinishLoading:s];
+    }];
+    [self.jvTask resume];
+}
+
+- (void)stopLoading {
+    [self.jvTask cancel];
+    self.jvTask = nil;
+}
+
+@end
+
+static void JVAddProtocol(NSURLSessionConfiguration *c) {
+    if (!c || !gOrigSetProtocolClasses) return;
+    Class me = [JVVipProtocol class];
+    NSArray *cur = c.protocolClasses;
+    if (cur && [cur containsObject:me]) return;
+    NSMutableArray *a = [NSMutableArray arrayWithObject:me];
+    if (cur) [a addObjectsFromArray:cur];
+    ((void (*)(id, SEL, NSArray *))gOrigSetProtocolClasses)(c, @selector(setProtocolClasses:), a);
+}
+
+static void JVSetProtocolClasses(id self, SEL _cmd, NSArray *classes) {
+    Class me = [JVVipProtocol class];
+    if (!classes) classes = @[];
+    if (![classes containsObject:me]) {
+        NSMutableArray *a = [NSMutableArray arrayWithObject:me];
+        [a addObjectsFromArray:classes];
+        classes = a;
+    }
+    ((void (*)(id, SEL, NSArray *))gOrigSetProtocolClasses)(self, _cmd, classes);
+}
+
+static NSURLSessionConfiguration *JVDefaultConfig(id self, SEL _cmd) {
+    NSURLSessionConfiguration *c = ((id (*)(id, SEL))gOrigDefaultConfig)(self, _cmd);
+    JVAddProtocol(c);
+    return c;
+}
+
+static NSURLSessionConfiguration *JVEphemeralConfig(id self, SEL _cmd) {
+    NSURLSessionConfiguration *c = ((id (*)(id, SEL))gOrigEphemeralConfig)(self, _cmd);
+    JVAddProtocol(c);
+    return c;
+}
+
+static id JVJSONObjectWithData(id self, SEL _cmd, NSData *data, NSUInteger opts, NSError **err) {
+    id obj = ((id (*)(id, SEL, NSData *, NSUInteger, NSError **))gOrigJSON)(self, _cmd, data, opts, err);
+    if (!obj || !data || data.length < 8) return obj;
+    if (!JVDataMentionsVip(data)) return obj;
+    id nv = JVForceVip(obj);
+    return nv ?: obj;
+}
+
+static BOOL JVBoolForKey(id self, SEL _cmd, NSString *key) {
+    if (JVKeyIsVip(key)) return YES;
+    return ((BOOL (*)(id, SEL, NSString *))gOrigBoolForKey)(self, _cmd, key);
+}
+
+static NSInteger JVIntForKey(id self, SEL _cmd, NSString *key) {
+    if (JVKeyIsVip(key)) {
+        return [[key lowercaseString] containsString:@"expire"] ? (NSInteger)4102444800LL : 1;
+    }
+    return ((NSInteger (*)(id, SEL, NSString *))gOrigIntForKey)(self, _cmd, key);
+}
+
+static id JVObjectForKey(id self, SEL _cmd, NSString *key) {
+    id v = ((id (*)(id, SEL, NSString *))gOrigObjForKey)(self, _cmd, key);
+    if (JVKeyIsVip(key) && v && JVIsBool(v) && ![v boolValue]) return @YES;
     return v;
 }
 
-static BOOL (*orig_boolForKey)(id, SEL, NSString *) = NULL;
-static BOOL my_boolForKey(id self, SEL _cmd, NSString *key) {
-    if (keyLooksVip(key)) return YES;
-    return orig_boolForKey(self, _cmd, key);
+static NSString *JVStringForKey(id self, SEL _cmd, NSString *key) {
+    id v = ((id (*)(id, SEL, NSString *))gOrigStringForKey)(self, _cmd, key);
+    if (!v && JVKeyIsVip(key) && [[key lowercaseString] containsString:@"expire"]) return @"2099-12-31 23:59:59";
+    return v;
 }
 
-// ================= 主题：樱花粉 + 薄荷蓝 =================
-
-static inline void themeMap(CGFloat *r, CGFloat *g, CGFloat *b) {
-    CGFloat R = *r, G = *g, B = *b;
-    // 白 → 樱花白
-    if (R > 0.94 && G > 0.94 && B > 0.94) { *r = 1.00; *g = 0.955; *b = 0.975; return; }
-    // 黑保持（文字/深底）
-    if (R < 0.15 && G < 0.15 && B < 0.15) return;
-    // 蓝系主色 → 薄荷蓝
-    if (B > R + 0.10 && B >= G - 0.02) { *r = 0.42; *g = 0.80; *b = 0.96; return; }
-    // 橙红系 → 樱花粉
-    if (R > B + 0.12 && R >= G - 0.05) { *r = 1.00; *g = 0.71; *b = 0.83; return; }
+static void JVHook(BOOL isClass, Class cls, SEL sel, IMP newImp, IMP *orig) {
+    Method m = isClass ? class_getClassMethod(cls, sel) : class_getInstanceMethod(cls, sel);
+    if (!m) return;
+    if (orig && !*orig) *orig = method_getImplementation(m);
+    method_setImplementation(m, newImp);
 }
 
-typedef id (*CWRFn)(id, SEL, CGFloat, CGFloat, CGFloat, CGFloat);
-static CWRFn orig_cwr = NULL;
-static id my_cwr(id self, SEL _cmd, CGFloat r, CGFloat g, CGFloat b, CGFloat a) {
-    themeMap(&r, &g, &b);
-    return orig_cwr(self, _cmd, r, g, b, a);
-}
+@interface JVLoader : NSObject
+@end
 
-typedef id (*CWWFn)(id, SEL, CGFloat, CGFloat);
-static CWWFn orig_cww = NULL;
-static id my_cww(id self, SEL _cmd, CGFloat w, CGFloat a) {
-    if (w > 0.94) {
-        return orig_cwr(self, @selector(colorWithRed:green:blue:alpha:), 1.00, 0.955, 0.975, a);
-    }
-    return orig_cww(self, _cmd, w, a);
-}
+@implementation JVLoader
 
-static CWRFn orig_p3 = NULL;
-static id my_p3(id self, SEL _cmd, CGFloat r, CGFloat g, CGFloat b, CGFloat a) {
-    themeMap(&r, &g, &b);
-    return orig_p3(self, _cmd, r, g, b, a);
-}
-
-// ================= 启动插画 =================
-
-typedef void (*MKAVFn)(id, SEL);
-static MKAVFn orig_mkav = NULL;
-
-static void showSplash(id window) {
-    NSString *path = [[NSBundle mainBundle] pathForResource:@"theme_anime_splash" ofType:@"jpg"];
-    if (!path) return;
-    if (objc_getAssociatedObject(window, (void *)&showSplash)) return;
-    objc_setAssociatedObject(window, (void *)&showSplash, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-
-    Class uiImage = NSClassFromString(@"UIImage");
-    Class uiImageView = NSClassFromString(@"UIImageView");
-    if (!uiImage || !uiImageView) return;
-
-    id img = ((id (*)(id, SEL, id))objc_msgSend)((id)uiImage, @selector(imageWithContentsOfFile:), path);
-    if (!img) return;
-    id imgv = ((id (*)(id, SEL, id))objc_msgSend)(
-        ((id (*)(id, SEL))objc_msgSend)((id)uiImageView, @selector(alloc)),
-        @selector(initWithImage:), img);
-    if (!imgv) return;
-
-    CGRect b = ((CGRect (*)(id, SEL))objc_msgSend)(window, @selector(bounds));
-    ((void (*)(id, SEL, CGRect))objc_msgSend)(imgv, @selector(setFrame:), b);
-    ((void (*)(id, SEL, long long))objc_msgSend)(imgv, @selector(setContentMode:), 2);
-    ((void (*)(id, SEL, BOOL))objc_msgSend)(imgv, @selector(setUserInteractionEnabled:), NO);
-    ((void (*)(id, SEL, unsigned long long))objc_msgSend)(imgv, @selector(setAutoresizingMask:), 0x3f);
-    ((void (*)(id, SEL, id))objc_msgSend)(window, @selector(addSubview:), imgv);
-
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        void (^anim)(void) = ^{
-            ((void (*)(id, SEL, CGFloat))objc_msgSend)(imgv, @selector(setAlpha:), 0.0);
-        };
-        void (^done)(BOOL) = ^(BOOL f) {
-            ((void (*)(id, SEL))objc_msgSend)(imgv, @selector(removeFromSuperview));
-        };
-        Class UIViewClass = NSClassFromString(@"UIView");
-        if (UIViewClass) {
-            ((void (*)(id, SEL, double, id, id))objc_msgSend)((id)UIViewClass,
-                @selector(animateWithDuration:animations:completion:), 0.35, anim, done);
-        } else {
-            done(YES);
-        }
++ (void)load {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        Class cfg = [NSURLSessionConfiguration class];
+        JVHook(NO, cfg, @selector(setProtocolClasses:), (IMP)JVSetProtocolClasses, &gOrigSetProtocolClasses);
+        JVHook(YES, cfg, @selector(defaultSessionConfiguration), (IMP)JVDefaultConfig, &gOrigDefaultConfig);
+        JVHook(YES, cfg, @selector(ephemeralSessionConfiguration), (IMP)JVEphemeralConfig, &gOrigEphemeralConfig);
+        JVHook(YES, [NSJSONSerialization class], @selector(JSONObjectWithData:options:error:), (IMP)JVJSONObjectWithData, &gOrigJSON);
+        Class ud = [NSUserDefaults class];
+        JVHook(NO, ud, @selector(boolForKey:), (IMP)JVBoolForKey, &gOrigBoolForKey);
+        JVHook(NO, ud, @selector(integerForKey:), (IMP)JVIntForKey, &gOrigIntForKey);
+        JVHook(NO, ud, @selector(objectForKey:), (IMP)JVObjectForKey, &gOrigObjForKey);
+        JVHook(NO, ud, @selector(stringForKey:), (IMP)JVStringForKey, &gOrigStringForKey);
+        NSLog(@"[JVip] loaded");
     });
 }
 
-static void my_mkav(id self, SEL _cmd) {
-    orig_mkav(self, _cmd);
-    @try { showSplash(self); } @catch (id e) {}
-}
-
-// ================= 安装 =================
-
-__attribute__((constructor)) static void doubao_unlock_init(void) {
-    @autoreleasepool {
-        // 会员解锁
-        Class js = objc_getClass("NSJSONSerialization");
-        if (js) {
-            Method m = class_getClassMethod(js, @selector(JSONObjectWithData:options:error:));
-            if (m) {
-                orig_jsonObject = (void *)method_getImplementation(m);
-                method_setImplementation(m, (IMP)my_jsonObject);
-            }
-        }
-        Class ud = objc_getClass("NSUserDefaults");
-        if (ud) {
-            Method m1 = class_getInstanceMethod(ud, @selector(objectForKey:));
-            if (m1) {
-                orig_objectForKey = (void *)method_getImplementation(m1);
-                method_setImplementation(m1, (IMP)my_objectForKey);
-            }
-            Method m2 = class_getInstanceMethod(ud, @selector(boolForKey:));
-            if (m2) {
-                orig_boolForKey = (void *)method_getImplementation(m2);
-                method_setImplementation(m2, (IMP)my_boolForKey);
-            }
-        }
-
-        // 主题：UIColor 构造
-        Class uc = NSClassFromString(@"UIColor");
-        if (uc) {
-            Method m = class_getClassMethod(uc, NSSelectorFromString(@"colorWithRed:green:blue:alpha:"));
-            if (m) {
-                orig_cwr = (CWRFn)method_getImplementation(m);
-                method_setImplementation(m, (IMP)my_cwr);
-            }
-            Method mw = class_getClassMethod(uc, NSSelectorFromString(@"colorWithWhite:alpha:"));
-            if (mw) {
-                orig_cww = (CWWFn)method_getImplementation(mw);
-                method_setImplementation(mw, (IMP)my_cww);
-            }
-            Method mp = class_getClassMethod(uc, NSSelectorFromString(@"colorWithDisplayP3Red:green:blue:alpha:"));
-            if (mp) {
-                orig_p3 = (CWRFn)method_getImplementation(mp);
-                method_setImplementation(mp, (IMP)my_p3);
-            }
-        }
-
-        // 启动插画
-        Class wc = NSClassFromString(@"UIWindow");
-        if (wc) {
-            Method m = class_getInstanceMethod(wc, @selector(makeKeyAndVisible));
-            if (m) {
-                orig_mkav = (MKAVFn)method_getImplementation(m);
-                method_setImplementation(m, (IMP)my_mkav);
-            }
-        }
-    }
-}
+@end
