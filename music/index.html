@@ -208,12 +208,22 @@ function setQueue(list,start){
   if(!list.length) return;
   S.q=list; S.i=-1; play(start||0); paintLists();
 }
+let wd=0;
+function clearWd(){ if(wd){clearTimeout(wd);wd=0;} }
+function armWd(t){ clearWd(); wd=setTimeout(()=>{ if(au.readyState<2&&au.currentTime<0.5) fail(); },t||5000); }
+function fail(){
+  if(!S.fb&&S.q[S.i]){ S.fb=1; clearWd(); au.src=API.url2(S.q[S.i].id); au.play().catch(()=>{}); armWd(4000); return; }
+  S.bad=(S.bad||0)+1;
+  if(S.bad>=Math.min(S.q.length,8)){ S.bad=0; clearWd(); au.pause(); $('at').textContent='这首歌暂无版权，换一首试试'; return; }
+  if(S.q.length>1) play(S.i+1);
+}
 function play(i){
   if(!S.q.length) return;
   S.i=(i+S.q.length)%S.q.length;
   const t=S.q[S.i]; S.fb=0;
   au.src=API.url(t.id);
   au.play().catch(()=>{});
+  armWd();
   paint(); loadLrc(t.id); paintLists();
   if('mediaSession' in navigator){
     try{
@@ -362,10 +372,12 @@ $('p_home').addEventListener('touchend',e=>{
 },{passive:true});
 
 au.onended=()=>{ if(S.q.length) play(S.i+1); };
-au.onerror=()=>{ if(!S.fb&&S.q[S.i]){ S.fb=1; au.src=API.url2(S.q[S.i].id); au.play().catch(()=>{}); return; } if(S.q.length) play(S.i+1); };
+au.onerror=()=>fail();
+au.onplaying=()=>clearWd();
 au.onplay=()=>{ $('bigplay').textContent='❚❚'; };
 au.onpause=()=>{ $('bigplay').textContent='▶'; };
 au.ontimeupdate=()=>{
+  if(au.currentTime>1){ S.bad=0; clearWd(); }
   const d=au.duration||0;
   $('cur').textContent=fmt(au.currentTime); $('dur').textContent=fmt(d);
   if(d) $('prog').value=au.currentTime/d*1000;
