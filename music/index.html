@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
 background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);background-attachment:fixed}
-#app{position:relative;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#app{position:relative;height:100%;display:flex;flex-direction:column}
 .page{position:absolute;inset:0;padding-top:env(safe-area-inset-top);padding-bottom:calc(72px + env(safe-area-inset-bottom));display:none;flex-direction:column;overflow:hidden}
 .page.on{display:flex}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 4px;font-size:15px}
@@ -20,9 +20,9 @@ background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);bac
 .ico{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.95}
 .burger{font-size:17px}
 #p_home{padding-left:0;padding-right:0}
-#cover{width:calc(100% - 36px);aspect-ratio:1;border-radius:16px;object-fit:cover;margin:8px 18px 0;background:var(--card);box-shadow:0 16px 40px #0006;display:block}
+#cover{flex:0 0 auto;width:calc(100% - 36px);aspect-ratio:1;border-radius:16px;object-fit:cover;margin:8px 18px 0;background:var(--card);box-shadow:0 16px 40px #0006;display:block}
 .meta{padding:18px 18px 0}
-.meta .t{font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .ti{font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta .ar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:#c7e3d0}
 .follow{background:#2c6f3f;color:#dfffe6;font-size:11px;padding:3px 10px;border-radius:999px}
 .acts{display:flex;align-items:center;gap:20px;padding:16px 18px 0}
@@ -30,17 +30,16 @@ background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);bac
 .act b{font-size:11px;font-weight:400;color:#c7e3d0}
 .pill{margin-left:auto;background:var(--card);color:#dfffe6;font-size:12px;padding:6px 14px;border-radius:999px}
 .dots{font-size:20px;opacity:.9}
-.progwrap{padding:14px 18px 0}
+.progwrap{padding:14px 18px 0;margin-top:auto}
 #prog{width:100%;height:3px;-webkit-appearance:none;appearance:none;background:#2e5c3d;border-radius:999px;outline:none;display:block}
 #prog::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px #97f49b33}
 .times{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);padding:6px 18px 0}
 .nav{position:absolute;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
 display:flex;align-items:center;justify-content:space-around;background:linear-gradient(180deg,#0a2a1200,#0a2a12 55%);z-index:30}
-.nav .n{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8fbf9f;width:56px}
-.nav .n .d{font-size:19px;line-height:1}
-.nav .n.on{color:#fff}
+.nav .nv{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8fbf9f;width:56px}
+.nav .nv .d{font-size:19px;line-height:1}
+.nav .nv.on{color:#fff}
 #bigplay{width:52px;height:52px;border-radius:50%;background:#eaffef;color:#0e3216;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}
-#find search,.srow{display:flex;gap:8px;padding:6px 18px 10px}
 input[type=search]{flex:1;background:#14422399;border:0;border-radius:12px;padding:10px 14px;color:#fff;font-size:14px;outline:none;min-width:0}
 input[type=search]::placeholder{color:#7fae92}
 .btn{background:var(--card);color:#dfffe6;border:0;border-radius:12px;padding:10px 14px;font-size:14px}
@@ -50,10 +49,10 @@ input[type=search]::placeholder{color:#7fae92}
 .list{flex:1;overflow:auto;padding:0 10px 10px;-webkit-overflow-scrolling:touch}
 .it{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px}
 .it:active{background:#1c522e88}
-.it.on .n{color:var(--acc)}
+.it.on .in{color:var(--acc)}
 .it img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:var(--card);flex:0 0 auto}
 .it .m{flex:1;min-width:0}
-.it .n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .in{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .a{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .p{font-size:16px;color:var(--mut);padding:0 4px}
 .hint{color:var(--mut);font-size:12px;padding:6px 20px}
@@ -88,11 +87,11 @@ input[type=search]::placeholder{color:#7fae92}
   <section class="page on" id="p_home">
     <div class="topbar">
       <div class="l" id="mbtn"><span class="burger">☰</span><span id="modename">模式选择</span></div>
-      <div class="r"><span class="ico" id="tofind">🔍</span></div>
+      <div class="r"><span class="ico" id="tofind"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></span></div>
     </div>
     <img id="cover" alt="">
     <div class="meta">
-      <div class="t" id="tt">汽水音乐</div>
+      <div class="ti" id="tt">汽水音乐</div>
       <div class="ar"><span id="at">点一下开始听歌</span><span class="follow" id="fol">关注</span></div>
     </div>
     <div class="acts">
@@ -120,7 +119,7 @@ input[type=search]::placeholder{color:#7fae92}
   </section>
 
   <section class="page" id="p_dy">
-    <div class="topbar"><div class="l" style="font-size:19px;font-weight:700">听抖音</div><div class="r"><span class="ico">🔍</span></div></div>
+    <div class="topbar"><div class="l" style="font-size:19px;font-weight:700">听抖音</div><div class="r"></div></div>
     <div class="chips" id="dychips">
       <span class="chip on" data-p="3778678">抖音热歌</span>
       <span class="chip" data-p="19723756">飙升现场</span>
@@ -158,11 +157,11 @@ input[type=search]::placeholder{color:#7fae92}
   </div>
 
   <nav class="nav">
-    <div class="n" data-tab="find"><span class="d">◎</span><span>发现</span></div>
-    <div class="n" data-tab="dy"><span class="d">♪</span><span>听抖音</span></div>
+    <div class="nv" data-tab="find"><span class="d">◎</span><span>发现</span></div>
+    <div class="nv" data-tab="dy"><span class="d">♪</span><span>听抖音</span></div>
     <div id="bigplay">▶</div>
-    <div class="n" data-tab="wf"><span class="d">◈</span><span>福利</span></div>
-    <div class="n" data-tab="me"><span class="d">◉</span><span>我的</span></div>
+    <div class="nv" data-tab="wf"><span class="d">◈</span><span>福利</span></div>
+    <div class="nv" data-tab="me"><span class="d">◉</span><span>我的</span></div>
   </nav>
 </div>
 
@@ -171,34 +170,36 @@ input[type=search]::placeholder{color:#7fae92}
 const $=s=>document.getElementById(s);
 const au=$('au');
 const S={q:[],i:-1,fb:0,lrc:[],li:-1,liked:JSON.parse(localStorage.getItem('soda_liked')||'[]'),tab:'home'};
+const QJ='https://api.qijieya.cn/meting/';
 const API={
   search:k=>'https://api.i-meto.com/meting/api?server=netease&type=search&id='+encodeURIComponent(k),
   plist:id=>'https://api.injahow.cn/meting/?server=netease&type=playlist&id='+id,
-  url:id=>'https://api.qijieya.cn/meting/?server=netease&type=url&id='+id,
+  url:id=>QJ+'?server=netease&type=url&id='+id,
   url2:id=>'https://api.injahow.cn/meting/?server=netease&type=url&id='+id,
   lrc:id=>'https://api.injahow.cn/meting/?server=netease&type=lrc&id='+id,
-  pic:id=>'https://api.injahow.cn/meting/?server=netease&type=pic&id='+id
+  pic:id=>QJ+'?server=netease&type=pic&id='+id+'&size=600'
 };
 const esc=s=>String(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const fmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const gid=u=>{const m=String(u||'').match(/id=(\d+)/);return m?m[1]:''};
+const picOf=x=>{const p=gid(x.pic);return p?QJ+'?server=netease&type=pic&id='+p+'&size=600':(x.pic||'')};
 const h=s=>{let n=0;for(const c of String(s))n=(n*31+c.charCodeAt(0))>>>0;return n};
 const num=n=>n>10000?(n/10000).toFixed(1).replace(/\.0$/,'')+'w+':String(n);
 
 async function apiList(id){
   const j=await fetch(API.plist(id)).then(r=>r.json());
-  return (j||[]).map(x=>({id:gid(x.url),name:x.name,artist:x.artist||'',pic:x.pic||''})).filter(x=>x.id);
+  return (j||[]).map(x=>({id:gid(x.url),name:x.name,artist:x.artist||'',pic:picOf(x)})).filter(x=>x.id);
 }
 async function apiSearch(k){
   const j=await fetch(API.search(k)).then(r=>r.json());
-  return (j||[]).map(x=>({id:gid(x.url),name:x.title,artist:x.author||'',pic:x.pic||''})).filter(x=>x.id);
+  return (j||[]).map(x=>({id:gid(x.url),name:x.title,artist:x.author||'',pic:picOf(x)})).filter(x=>x.id);
 }
 function rows(list){
   if(!list.length) return '<p class="empty">没有结果，换个关键词试试</p>';
   const cur=S.q[S.i]?S.q[S.i].id:'';
   return list.map((t,i)=>'<div class="it'+(cur===t.id?' on':'')+'" data-i="'+i+'">'
     +'<img src="'+esc(t.pic)+'" onerror="this.style.visibility=\'hidden\'">'
-    +'<div class="m"><div class="n">'+esc(t.name)+'</div><div class="a">'+esc(t.artist)+'</div></div>'
+    +'<div class="m"><div class="in">'+esc(t.name)+'</div><div class="a">'+esc(t.artist)+'</div></div>'
     +'<span class="p">⋮</span></div>').join('');
 }
 let findList=[],dyList=[];
@@ -265,11 +266,11 @@ $('prog').oninput=()=>{ if(au.duration) au.currentTime=$('prog').value/1000*au.d
 $('bigplay').onclick=()=>{ toggle(); if(S.tab!=='find') go('home'); };
 $('tofind').onclick=()=>go('find');
 $('closefind').onclick=()=>go('find');
-document.querySelectorAll('.nav .n').forEach(n=>n.onclick=()=>go(n.dataset.tab));
+document.querySelectorAll('.nav .nv').forEach(n=>n.onclick=()=>go(n.dataset.tab));
 
 function go(tab){
   S.tab=tab;
-  document.querySelectorAll('.nav .n').forEach(n=>n.classList.toggle('on',n.dataset.tab===tab));
+  document.querySelectorAll('.nav .nv').forEach(n=>n.classList.toggle('on',n.dataset.tab===tab));
   ['p_find','p_dy','p_wf','p_me','p_home'].forEach(id=>$(id).classList.toggle('on',id==='p_'+tab));
   if(tab==='find'&&!findList.length) loadFind('3778678');
   if(tab==='dy'&&!dyList.length) loadDy('3778678');
