@@ -211,8 +211,47 @@ function setQueue(list,start){
 let wd=0;
 function clearWd(){ if(wd){clearTimeout(wd);wd=0;} }
 function armWd(t){ clearWd(); wd=setTimeout(()=>{ if(au.readyState<2&&au.currentTime<0.5) fail(); },t||5000); }
+function kwSearch(kw){
+  return new Promise(res=>{
+    window.jsondata=null;
+    const sc=document.createElement('script');
+    let done1=0;
+    const done=ok=>{ if(done1) return; done1=1; sc.remove();
+      res(ok&&window.jsondata&&window.jsondata.abslist
+        ? window.jsondata.abslist.map(x=>({rid:x.DC_TARGETID||String(x.MUSICRID||'').replace('MUSIC_',''),name:x.SONGNAME||x.NAME||'',artist:x.ARTIST||''}))
+        : []); };
+    sc.onload=()=>done(1); sc.onerror=()=>done(0);
+    sc.src='https://search.kuwo.cn/r.s?all='+encodeURIComponent(kw)+'&ft=music&rn=6&pn=0&rformat=json&encoding=utf8&mobi=1&callback=cb';
+    document.head.appendChild(sc);
+    setTimeout(()=>done(0),8000);
+  });
+}
+async function kwUrl(t){
+  const nm=String(t.name||'').replace(/[（(].*?[)）]/g,'').trim();
+  const list=await kwSearch(nm+' '+(t.artist||''));
+  if(!list.length) return '';
+  let best=list.find(x=>x.name&&x.name.indexOf(nm.slice(0,Math.min(3,nm.length)))>=0)||list[0];
+  for(const x of list){
+    if(x.name&&x.name.indexOf(nm.slice(0,Math.min(3,nm.length)))>=0){
+      best=x;
+      if(t.artist&&(x.artist||'').indexOf(String(t.artist).slice(0,2))>=0) break;
+    }
+  }
+  if(!best.rid) return '';
+  const j=await fetch('https://nmobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&br=320kmp3&rid='+best.rid).then(r=>r.json());
+  const u=(j&&j.data&&j.data.url)||'';
+  return u?u.replace(/^http:/,'https:'):'';
+}
 function fail(){
   if(!S.fb&&S.q[S.i]){ S.fb=1; clearWd(); au.src=API.url2(S.q[S.i].id); au.play().catch(()=>{}); armWd(4000); return; }
+  if(!S.fb2&&S.q[S.i]){
+    S.fb2=1; clearWd();
+    kwUrl(S.q[S.i]).then(u=>{
+      if(u){ au.src=u; au.play().catch(()=>{}); armWd(6000); }
+      else fail();
+    }).catch(()=>fail());
+    return;
+  }
   S.bad=(S.bad||0)+1;
   if(S.bad>=Math.min(S.q.length,8)){ S.bad=0; clearWd(); au.pause(); $('at').textContent='这首歌暂无版权，换一首试试'; return; }
   if(S.q.length>1) play(S.i+1);
@@ -220,7 +259,7 @@ function fail(){
 function play(i){
   if(!S.q.length) return;
   S.i=(i+S.q.length)%S.q.length;
-  const t=S.q[S.i]; S.fb=0;
+  const t=S.q[S.i]; S.fb=0; S.fb2=0;
   au.src=API.url(t.id);
   au.play().catch(()=>{});
   armWd();
