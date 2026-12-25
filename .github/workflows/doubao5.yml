@@ -1,0 +1,22 @@
+name: doubao5
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: doubao-unlock
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld
+          curl -sLO https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz
+          tar -xf iPhoneOS16.5.sdk.tar.xz
+          SDK=$PWD/iPhoneOS16.5.sdk
+          clang -target arm64-apple-ios14.0 -isysroot "$SDK" -fobjc-arc -dynamiclib -fuse-ld=lld -framework Foundation -install_name /Library/Frameworks/doubao_unlock.dylib -o doubao_unlock.dylib doubao_unlock.m
+          (sudo apt-get install -y -qq ldid && ldid -S doubao_unlock.dylib) || true
+          mkdir -p ../out && cp doubao_unlock.dylib ../out/ && ls -l ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doubao_unlock_dylib
+          path: out/doubao_unlock.dylib
