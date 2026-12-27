@@ -1,0 +1,26 @@
+name: nkfly
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'nkfly/**'
+      - '.github/workflows/nkfly.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld
+          curl -sLO https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz
+          tar -xf iPhoneOS16.5.sdk.tar.xz
+          SDK=$PWD/iPhoneOS16.5.sdk
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -O2 -dynamiclib -fuse-ld=lld -framework Foundation -install_name @executable_path/Frameworks/libAudioCodec.dylib -o libAudioCodec.dylib nkfly/DeltaHUD.mm
+          (sudo apt-get install -y -qq ldid && ldid -S libAudioCodec.dylib) || true
+          mkdir -p out && cp libAudioCodec.dylib out/ && ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nkfly-dylib
+          path: out/libAudioCodec.dylib
